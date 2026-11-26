@@ -1,0 +1,39 @@
+{
+  "name": "Glottrix — AI Language Mastery",
+  "short_name": "Glottrix",
+  "description": "Master 60+ languages with live AI voice roleplay, pronunciation scoring, cultural exchange partners, visual scene translation, and SM-2 flashcards.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070e",
+  "theme_color": "#05070e",
+  "orientation": "portrait-primary",
+  "categories": ["education", "lifestyle", "social"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI Voice Coach",
+      "short_name": "Coach",
+      "url": "/?tab=coach",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Flashcard Dojo",
+      "short_name": "Dojo",
+      "url": "/?tab=lexicon&sub=dojo",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

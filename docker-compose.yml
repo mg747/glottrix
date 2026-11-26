@@ -1,0 +1,17 @@
+services:
+  glottrix:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_PATH: /app/data/glottrix.db
+    volumes:
+      - glottrix_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  glottrix_data:

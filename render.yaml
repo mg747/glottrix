@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: glottrix
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: glottrix-sqlite
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /app/data/glottrix.db
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false

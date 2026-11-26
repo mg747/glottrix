@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+backend/.env
+backend/.venv
+backend/glottrix.db
+backend/__pycache__
+backend/.pytest_cache
+frontend/node_modules
+frontend/dist
+frontend/android
+frontend/ios
+store-assets
