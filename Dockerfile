@@ -14,7 +14,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8000 \
     DB_PATH=/app/data/glottrix.db
 
-RUN mkdir -p /app/data
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/data
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
