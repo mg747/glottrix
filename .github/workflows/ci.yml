@@ -22,7 +22,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
-      - run: pytest tests/test_api.py -v
+      - run: python -m pytest tests/test_api.py -v
 
   frontend-build:
     name: Frontend Build (TypeScript + Vite)
@@ -62,7 +62,8 @@ jobs:
           VITE_API_BASE_URL: https://glottrix-production.up.railway.app
         run: |
           npm ci
-          npm run cap:sync
+          npm run build
+          npx cap sync android
       - name: Build Android Debug APK
         working-directory: frontend/android
         run: |
