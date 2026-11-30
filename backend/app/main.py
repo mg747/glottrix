@@ -14,7 +14,7 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("application/javascript", ".js")
 
 import stripe
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -40,6 +40,14 @@ from .config import (
 )
 from .db import award_xp, get_conn, init_db, seed_starter_vocab, today_utc_str
 from .gemini_service import gemini_service
+from .rate_limit import (
+    get_client_ip,
+    rate_limit_ai,
+    rate_limit_auth,
+    rate_limit_contact,
+    rate_limit_tts,
+    rate_limiter,
+)
 from .srs import compute_sm2
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
@@ -66,6 +74,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 
 # -------------------- Pydantic Schemas --------------------
@@ -271,7 +287,7 @@ def meta() -> dict[str, Any]:
 # -------------------- Auth Endpoints --------------------
 
 
-@app.post("/api/auth/register")
+@app.post("/api/auth/register", dependencies=[Depends(rate_limit_auth)])
 def register(req: RegisterRequest) -> dict[str, Any]:
     email_norm = req.email.strip().lower()
     username_clean = req.username.strip()
@@ -314,7 +330,7 @@ def register(req: RegisterRequest) -> dict[str, Any]:
     return {"access_token": token, "token_type": "bearer", "user": _serialize_user(user_row)}
 
 
-@app.post("/api/auth/login")
+@app.post("/api/auth/login", dependencies=[Depends(rate_limit_auth)])
 def login(req: LoginRequest) -> dict[str, Any]:
     email_norm = req.email.strip().lower()
     with get_conn() as conn:
@@ -325,7 +341,7 @@ def login(req: LoginRequest) -> dict[str, Any]:
     return {"access_token": token, "token_type": "bearer", "user": _serialize_user(dict(row))}
 
 
-@app.post("/api/auth/guest")
+@app.post("/api/auth/guest", dependencies=[Depends(rate_limit_auth)])
 def guest_session(req: GuestRequest) -> dict[str, Any]:
     suffix = secrets.token_hex(4)
     email = f"explorer_{suffix}@guest.glottrix.app"
@@ -436,7 +452,7 @@ def get_coach_messages(
 
 
 @app.post("/api/coach/start")
-def coach_start(req: CoachStartRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+def coach_start(req: CoachStartRequest, user: dict[str, Any] = Depends(rate_limit_ai)) -> dict[str, Any]:
     scenario = next((s for s in ROLEPLAY_SCENARIOS if s["id"] == req.scenario_id), ROLEPLAY_SCENARIOS[0])
     try:
         ai_res = gemini_service.start_coach_scene(
@@ -479,7 +495,7 @@ def coach_start(req: CoachStartRequest, user: dict[str, Any] = Depends(get_curre
 
 
 @app.post("/api/coach/chat")
-def coach_chat(req: CoachChatRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+def coach_chat(req: CoachChatRequest, user: dict[str, Any] = Depends(rate_limit_ai)) -> dict[str, Any]:
     scenario = next((s for s in ROLEPLAY_SCENARIOS if s["id"] == req.scenario_id), ROLEPLAY_SCENARIOS[0])
     with get_conn() as conn:
         history_rows = conn.execute(
@@ -547,7 +563,7 @@ async def coach_voice(
     target_lang: str = Form(...),
     scenario_id: str = Form("cafe"),
     expected_phrase: str = Form(""),
-    user: dict[str, Any] = Depends(get_current_user),
+    user: dict[str, Any] = Depends(rate_limit_ai),
 ) -> dict[str, Any]:
     raw_bytes = await audio.read()
     if not raw_bytes:
@@ -651,7 +667,7 @@ def get_arena_messages(
 
 
 @app.post("/api/arena/chat")
-def arena_chat(req: ArenaChatRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+def arena_chat(req: ArenaChatRequest, user: dict[str, Any] = Depends(rate_limit_ai)) -> dict[str, Any]:
     partner = resolve_partner(req.partner_id, req.target_lang)
     effective_partner_id = partner["id"]
     with get_conn() as conn:
@@ -728,7 +744,7 @@ async def arena_voice(
     audio: UploadFile = File(...),
     target_lang: str = Form(...),
     partner_id: str = Form("mateo"),
-    user: dict[str, Any] = Depends(get_current_user),
+    user: dict[str, Any] = Depends(rate_limit_ai),
 ) -> dict[str, Any]:
     raw_bytes = await audio.read()
     if not raw_bytes:
@@ -832,7 +848,7 @@ def clear_arena_messages(
 
 
 @app.post("/api/dictionary/lookup")
-def dictionary_lookup(req: DictionaryRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+def dictionary_lookup(req: DictionaryRequest, user: dict[str, Any] = Depends(rate_limit_ai)) -> dict[str, Any]:
     try:
         entry = gemini_service.lookup_dictionary(
             word=req.word.strip(),
@@ -853,7 +869,7 @@ def dictionary_lookup(req: DictionaryRequest, user: dict[str, Any] = Depends(get
 async def vision_translate(
     image: UploadFile = File(...),
     target_lang: str = Form(...),
-    user: dict[str, Any] = Depends(get_current_user),
+    user: dict[str, Any] = Depends(rate_limit_ai),
 ) -> dict[str, Any]:
     raw_bytes = await image.read()
     if not raw_bytes:
@@ -992,7 +1008,7 @@ def delete_card(card_id: int, user: dict[str, Any] = Depends(get_current_user)) 
 
 
 @app.post("/api/quiz/generate")
-def generate_quiz(req: QuizGenerateRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+def generate_quiz(req: QuizGenerateRequest, user: dict[str, Any] = Depends(rate_limit_ai)) -> dict[str, Any]:
     with get_conn() as conn:
         words_rows = conn.execute(
             "SELECT word FROM vocab_deck WHERE user_id = ? AND language = ? ORDER BY next_review_at ASC LIMIT 8",
@@ -1031,7 +1047,7 @@ def complete_quiz(req: QuizCompleteRequest, user: dict[str, Any] = Depends(get_c
 
 
 @app.post("/api/tts")
-def tts(req: TtsRequest, _: dict[str, Any] = Depends(get_current_user)) -> Response:
+def tts(req: TtsRequest, _: dict[str, Any] = Depends(rate_limit_tts)) -> Response:
     try:
         audio_bytes, mime_type, meta = gemini_service.synthesize_speech_with_meta(
             text=req.text,
@@ -1060,6 +1076,7 @@ def tts(req: TtsRequest, _: dict[str, Any] = Depends(get_current_user)) -> Respo
 @app.get("/api/phrasebook/{language}")
 def get_phrasebook(
     language: str,
+    request: Request,
     refresh: bool = False,
     user: dict[str, Any] | None = Depends(get_optional_user),
 ) -> dict[str, Any]:
@@ -1084,6 +1101,8 @@ def get_phrasebook(
                 pass
 
     if settings.GEMINI_API_KEY:
+        ident = f"user:{user['id']}" if user else f"ip:{get_client_ip(request)}"
+        rate_limiter.check("phrasebook", ident, 12, 60)
         try:
             phrases = gemini_service.generate_phrasebook(
                 language,
@@ -1193,7 +1212,7 @@ def activate_demo_pro(user: dict[str, Any] = Depends(get_current_user)) -> dict[
     return {"user": _serialize_user(_get_user_row(user["id"]))}
 
 
-@app.post("/api/contact")
+@app.post("/api/contact", dependencies=[Depends(rate_limit_contact)])
 def submit_contact(
     req: ContactRequest,
     user: dict[str, Any] | None = Depends(get_optional_user),

@@ -32,7 +32,7 @@ Break through textbook paralysis and start speaking from day one with **Glottrix
 - `store-assets/splash-2732.png` — Splash Screen Master
 
 ## Release Build Steps (Android Studio)
-1. Set `VITE_API_BASE_URL=https://your-deployed-backend.com` in `frontend/.env.production`.
-2. Run `cd frontend && npm run build && npx cap sync android`.
-3. Open `frontend/android` in Android Studio (`npx cap open android`).
+1. `frontend/.env.production` is configured with `VITE_API_BASE_URL=https://glottrix-production.up.railway.app`.
+2. Run `cd frontend && npm run cap:sync`.
+3. Open `frontend/android` in Android Studio (`npx cap open android`), or download the CI debug APK from GitHub Actions.
 4. Choose **Build → Generate Signed Bundle / APK → Android App Bundle (.aab)** and upload to Google Play Console.

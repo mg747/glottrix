@@ -7,8 +7,8 @@
 - **Primary Category:** Education
 - **Secondary Category:** Reference
 - **Age Rating:** 4+ (No objectionable content; AI conversations are moderated)
-- **Privacy Policy URL:** `https://your-domain.com/privacy` (served automatically by the backend at `/privacy`)
-- **Support URL / Marketing URL:** `https://your-domain.com/` (in-app Contact Support also logs tickets to `/api/contact`)
+- **Privacy Policy URL:** `https://glottrix-production.up.railway.app/privacy` (served automatically by the backend at `/privacy`)
+- **Support URL / Marketing URL:** `https://glottrix-production.up.railway.app/` (in-app Contact Support also logs tickets to `/api/contact`)
 
 ## Promotional Text (170 chars)
 Speak any of 60+ languages from day one! Practice live AI voice roleplays with clarity scores, scan real-world menus via Snap & Learn, and lock vocabulary with SM-2 flashcards.

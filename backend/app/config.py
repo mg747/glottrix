@@ -38,6 +38,11 @@ class Settings:
     ).strip()
     APP_URL: str = os.environ.get("APP_URL", "https://glottrix.app").strip()
     SUPPORT_EMAIL: str = os.environ.get("SUPPORT_EMAIL", "support@glottrix.app").strip()
+    RATE_LIMIT_ENABLED: bool = os.environ.get("RATE_LIMIT_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+    RATE_LIMIT_AI_PER_MIN: int = int(os.environ.get("RATE_LIMIT_AI_PER_MIN", "30"))
+    RATE_LIMIT_TTS_PER_MIN: int = int(os.environ.get("RATE_LIMIT_TTS_PER_MIN", "60"))
+    RATE_LIMIT_AUTH_PER_MIN: int = int(os.environ.get("RATE_LIMIT_AUTH_PER_MIN", "25"))
+    RATE_LIMIT_CONTACT_PER_MIN: int = int(os.environ.get("RATE_LIMIT_CONTACT_PER_MIN", "10"))
 
 
 settings = Settings()

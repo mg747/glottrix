@@ -17,12 +17,15 @@ def client(tmp_path: Path):
     os.environ["JWT_SECRET"] = "test-secret-key-for-pytest"
 
     from app import config, main
+    from app.rate_limit import rate_limiter
 
     config.settings.DB_PATH = str(db_file)
     config.settings.JWT_SECRET = "test-secret-key-for-pytest"
+    rate_limiter.clear()
 
     with TestClient(main.app) as c:
         yield c
+    rate_limiter.clear()
 
 
 def test_health_and_meta(client: TestClient):
@@ -612,3 +615,54 @@ def test_pwa_manifest_mime_and_shortcut(client: TestClient):
     fav = client.get("/favicon.ico")
     assert fav.status_code in {200, 204}
     assert "text/html" not in fav.headers.get("content-type", "")
+
+
+def test_rate_limiting_and_security_headers(client: TestClient):
+    from app.config import settings
+    from app.rate_limit import rate_limiter
+
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.headers.get("x-content-type-options") == "nosniff"
+    assert health.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+    guest = client.post(
+        "/api/auth/guest",
+        json={"native_lang": "English", "target_lang": "Spanish", "cefr_level": "A2"},
+    )
+    headers = {"Authorization": f"Bearer {guest.json()['access_token']}"}
+
+    mock_dict = {
+        "word": "hola",
+        "language": "Spanish",
+        "phonetic": "/ˈo.la/",
+        "syllables": "ho-la",
+        "part_of_speech": "interjection",
+        "register_tone": "Casual",
+        "definition": "Hello",
+        "nuance": "Universal greeting",
+        "examples": [{"target": "¡Hola!", "translation": "Hello!"}],
+        "collocations": ["hola a todos"],
+    }
+
+    prev_ai_limit = settings.RATE_LIMIT_AI_PER_MIN
+    prev_auth_limit = settings.RATE_LIMIT_AUTH_PER_MIN
+    settings.RATE_LIMIT_AI_PER_MIN = 2
+    settings.RATE_LIMIT_AUTH_PER_MIN = 2
+    rate_limiter.clear()
+    try:
+        with patch("app.main.gemini_service.lookup_dictionary", return_value=mock_dict):
+            assert client.post("/api/dictionary/lookup", headers=headers, json={"word": "hola", "target_lang": "Spanish"}).status_code == 200
+            assert client.post("/api/dictionary/lookup", headers=headers, json={"word": "hola", "target_lang": "Spanish"}).status_code == 200
+            limited = client.post("/api/dictionary/lookup", headers=headers, json={"word": "hola", "target_lang": "Spanish"})
+            assert limited.status_code == 429
+            assert int(limited.headers.get("retry-after", "0")) >= 1
+
+        assert client.post("/api/auth/login", json={"email": "x@y.com", "password": "wrong"}).status_code == 401
+        assert client.post("/api/auth/login", json={"email": "x@y.com", "password": "wrong"}).status_code == 401
+        auth_limited = client.post("/api/auth/login", json={"email": "x@y.com", "password": "wrong"})
+        assert auth_limited.status_code == 429
+    finally:
+        settings.RATE_LIMIT_AI_PER_MIN = prev_ai_limit
+        settings.RATE_LIMIT_AUTH_PER_MIN = prev_auth_limit
+        rate_limiter.clear()
