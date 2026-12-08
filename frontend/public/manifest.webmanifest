@@ -1,11 +1,11 @@
 {
-  "name": "Glottrix — AI Language Mastery",
-  "short_name": "Glottrix",
-  "description": "Master 60+ languages with live AI voice roleplay, pronunciation scoring, cultural exchange partners, visual scene translation, and SM-2 flashcards.",
+  "name": "Native Cadence — Language & Speech Studio",
+  "short_name": "Native Cadence",
+  "description": "Practice 60+ languages with realistic AI voice roleplay, pronunciation scoring, cultural exchange partners, visual menu translation, and spaced-repetition flashcards.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#05070e",
-  "theme_color": "#05070e",
+  "background_color": "#F7F5F0",
+  "theme_color": "#0F766E",
   "orientation": "portrait-primary",
   "categories": ["education", "lifestyle", "social"],
   "icons": [
@@ -24,7 +24,7 @@
   ],
   "shortcuts": [
     {
-      "name": "AI Voice Coach",
+      "name": "Voice Coach",
       "short_name": "Coach",
       "url": "/?tab=coach",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]

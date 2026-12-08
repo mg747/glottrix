@@ -1,4 +1,4 @@
-"""SQLite persistence layer for Glottrix."""
+"""SQLite persistence layer for Native Cadence."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def init_db() -> None:
                 last_active_date TEXT NOT NULL DEFAULT '',
                 tier TEXT NOT NULL DEFAULT 'free',
                 onboarding_completed INTEGER NOT NULL DEFAULT 0,
-                avatar_seed TEXT NOT NULL DEFAULT 'GlottrixExplorer',
+                avatar_seed TEXT NOT NULL DEFAULT 'CadenceLearner',
                 created_at TEXT NOT NULL
             );
 

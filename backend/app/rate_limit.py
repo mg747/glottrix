@@ -1,4 +1,4 @@
-"""Thread-safe sliding-window rate limiter for Glottrix API protection."""
+"""Thread-safe sliding-window rate limiter for Native Cadence API protection."""
 
 from __future__ import annotations
 

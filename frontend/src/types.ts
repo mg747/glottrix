@@ -80,6 +80,7 @@ export interface AppMeta {
   app_name: string;
   tagline: string;
   version: string;
+  support_email?: string;
   languages: LanguageItem[];
   language_names: string[];
   cefr_levels: CefrLevel[];

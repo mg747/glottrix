@@ -1,8 +1,7 @@
-"""Generate crisp, supersampled PNG icons, PWA assets, and Google Play / App Store graphics for Glottrix."""
+"""Generate crisp, supersampled PNG icons, PWA assets, and Google Play / App Store graphics for Native Cadence."""
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -16,145 +15,110 @@ PUBLIC_ICONS.mkdir(parents=True, exist_ok=True)
 
 
 def draw_master_icon(size: int = 1024) -> Image.Image:
-    """Render an opaque 1024x1024 Glottrix emblem using 2x supersampling."""
+    """Render an opaque 1024x1024 Native Cadence emblem using 2x supersampling."""
     scale = 2
     s = size * scale
-    img = Image.new("RGBA", (s, s), (5, 7, 15, 255))
 
-    # Subtle atmospheric radial glow
+    # Warm, refined coastal teal gradient background (#0F766E -> #134E4A)
+    img = Image.new("RGBA", (s, s), (15, 118, 110, 255))
+    bg_draw = ImageDraw.Draw(img)
+    for y in range(s):
+        t = y / max(1, s - 1)
+        r_c = int(17 * (1 - t) + 19 * t)
+        g_c = int(126 * (1 - t) + 78 * t)
+        b_c = int(118 * (1 - t) + 74 * t)
+        bg_draw.line([(0, y), (s, y)], fill=(r_c, g_c, b_c, 255))
+
+    # Subtle top warm light wash for depth (realistic, non-neon)
     glow = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    cx, cy = s // 2, s // 2
-    for r, col in [
-        (int(s * 0.46), (0, 102, 255, 55)),
-        (int(s * 0.36), (0, 240, 255, 55)),
-        (int(s * 0.25), (157, 78, 221, 50)),
-    ]:
-        gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
+    gd.ellipse(
+        [int(s * 0.08), -int(s * 0.12), int(s * 0.92), int(s * 0.65)],
+        fill=(255, 255, 255, 24),
+    )
     glow = glow.filter(ImageFilter.GaussianBlur(radius=int(s * 0.08)))
     img = Image.alpha_composite(img, glow)
 
-    ring_layer = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(ring_layer)
+    mark = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    md = ImageDraw.Draw(mark)
 
-    outer_r = int(s * 0.30)
-    stroke_w = int(s * 0.068)
+    # Rounded editorial speech-bubble ring with lower-left pointer
+    cx, cy = s // 2, int(s * 0.48)
+    rx, ry = int(s * 0.34), int(s * 0.285)
+    stroke_w = int(s * 0.056)
 
-    # Lower-left speech tail behind/seamlessly joining the outer stroke
-    tail_angle = math.radians(135)
-    t_inner = outer_r * 0.94
-    t_a0 = math.radians(122)
-    t_a1 = math.radians(150)
+    # Inner subtle fill inside bubble
+    md.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(255, 255, 255, 32), outline=(250, 248, 244, 255), width=stroke_w)
+
+    # Smooth lower-left speech tail
     tail_pts = [
-        (cx + t_inner * math.cos(t_a0), cy + t_inner * math.sin(t_a0)),
-        (cx + outer_r * 1.28 * math.cos(tail_angle), cy + outer_r * 1.28 * math.sin(tail_angle)),
-        (cx + t_inner * math.cos(t_a1), cy + t_inner * math.sin(t_a1)),
+        (cx - int(rx * 0.66), cy + int(ry * 0.60)),
+        (cx - int(rx * 0.88), cy + int(ry * 1.18)),
+        (cx - int(rx * 0.26), cy + int(ry * 0.86)),
     ]
-    rd.polygon(tail_pts, fill=(14, 174, 255, 255))
+    md.polygon(tail_pts, fill=(250, 248, 244, 255))
 
-    steps = 220
-    start_deg = 32
-    end_deg = 328
-    for i in range(steps):
-        t = i / (steps - 1)
-        a0 = math.radians(start_deg + t * (end_deg - start_deg))
-        a1 = math.radians(start_deg + min(1.0, (i + 1.4) / (steps - 1)) * (end_deg - start_deg))
-        if t < 0.5:
-            u = t * 2
-            r_c = int(0 * (1 - u) + 27 * u)
-            g_c = int(240 * (1 - u) + 116 * u)
-            b_c = int(255 * (1 - u) + 255 * u)
-        else:
-            u = (t - 0.5) * 2
-            r_c = int(27 * (1 - u) + 177 * u)
-            g_c = int(116 * (1 - u) + 78 * u)
-            b_c = int(255 * (1 - u) + 255 * u)
-
-        x0 = cx + outer_r * math.cos(a0)
-        y0 = cy + outer_r * math.sin(a0)
-        x1 = cx + outer_r * math.cos(a1)
-        y1 = cy + outer_r * math.sin(a1)
-        rd.line([(x0, y0), (x1, y1)], fill=(r_c, g_c, b_c, 255), width=stroke_w)
-        if i == 0 or i == steps - 1:
-            cap_r = stroke_w // 2
-            rd.ellipse([x0 - cap_r, y0 - cap_r, x0 + cap_r, y0 + cap_r], fill=(r_c, g_c, b_c, 255))
-
-    # G horizontal crossbar cleanly positioned on the right without colliding with pulse bars
-    bar_y = cy + int(s * 0.01)
-    bar_x0 = cx + int(s * 0.055)
-    bar_x1 = cx + outer_r + int(s * 0.005)
-    rd.rounded_rectangle(
-        [bar_x0, bar_y - stroke_w // 2, bar_x1, bar_y + stroke_w // 2],
-        radius=stroke_w // 2,
-        fill=(0, 240, 255, 255),
-    )
-
-    # Inner acoustic pulse bars cleanly centered to the left of crossbar
-    pulse_x_positions = [-0.14, -0.075, -0.01]
-    pulse_heights = [0.095, 0.175, 0.115]
-    pulse_colors = [(0, 240, 255, 245), (0, 255, 170, 245), (168, 85, 247, 245)]
-    pw = int(s * 0.036)
-    for px, ph, pcol in zip(pulse_x_positions, pulse_heights, pulse_colors):
-        x = cx + int(s * px) - pw // 2
-        h = int(s * ph)
+    # Four rhythmic cadence bars (cream & warm amber gold)
+    bar_x_offsets = [-0.135, -0.045, 0.045, 0.135]
+    bar_heights = [0.13, 0.26, 0.19, 0.095]
+    bar_colors = [
+        (250, 248, 244, 255),
+        (253, 230, 138, 255),
+        (250, 248, 244, 255),
+        (253, 230, 138, 255),
+    ]
+    bw = int(s * 0.046)
+    for bx, bh, bcol in zip(bar_x_offsets, bar_heights, bar_colors):
+        x = cx + int(s * bx) - bw // 2
+        h = int(s * bh)
         y0 = cy - h // 2
-        rd.rounded_rectangle([x, y0, x + pw, y0 + h], radius=pw // 2, fill=pcol)
+        md.rounded_rectangle([x, y0, x + bw, y0 + h], radius=bw // 2, fill=bcol)
 
-    bloom = ring_layer.filter(ImageFilter.GaussianBlur(radius=int(s * 0.028)))
-    img = Image.alpha_composite(img, bloom)
-    img = Image.alpha_composite(img, ring_layer)
-
+    img = Image.alpha_composite(img, mark)
     final_rgba = img.resize((size, size), Image.Resampling.LANCZOS)
     return final_rgba.convert("RGB")
 
 
 def draw_feature_graphic() -> Image.Image:
-    """Render Google Play 1024x500 feature graphic."""
+    """Render Google Play 1024x500 feature graphic in warm editorial style."""
     w, h = 1024, 500
-    img = Image.new("RGBA", (w, h), (5, 7, 15, 255))
-    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([40, 20, 480, 460], fill=(0, 240, 255, 45))
-    gd.ellipse([540, -60, 1080, 480], fill=(157, 78, 221, 50))
-    glow = glow.filter(ImageFilter.GaussianBlur(radius=60))
-    img = Image.alpha_composite(img, glow)
+    img = Image.new("RGBA", (w, h), (247, 245, 240, 255))
 
-    grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    grid_d = ImageDraw.Draw(grid)
-    for x in range(0, w, 48):
-        grid_d.line([(x, 0), (x, h)], fill=(0, 240, 255, 14), width=1)
-    for y in range(0, h, 48):
-        grid_d.line([(0, y), (w, y)], fill=(0, 240, 255, 14), width=1)
-    img = Image.alpha_composite(img, grid)
+    wash = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    wd = ImageDraw.Draw(wash)
+    wd.ellipse([-60, -80, 460, 440], fill=(15, 118, 110, 24))
+    wd.ellipse([600, 120, 1120, 620], fill=(217, 119, 6, 22))
+    wash = wash.filter(ImageFilter.GaussianBlur(radius=70))
+    img = Image.alpha_composite(img, wash)
 
-    icon = draw_master_icon(260).convert("RGBA")
-    mask = Image.new("L", (260, 260), 0)
+    icon = draw_master_icon(240).convert("RGBA")
+    mask = Image.new("L", (240, 240), 0)
     md = ImageDraw.Draw(mask)
-    md.rounded_rectangle([0, 0, 260, 260], radius=58, fill=255)
-    img.paste(icon, (88, 120), mask)
+    md.rounded_rectangle([0, 0, 240, 240], radius=54, fill=255)
+    img.paste(icon, (82, 130), mask)
 
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     td = ImageDraw.Draw(overlay)
     try:
-        title_font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 84)
-        sub_font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 32)
-        badge_font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 20)
+        title_font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 72)
+        sub_font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 30)
+        badge_font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 19)
     except Exception:
         title_font = ImageFont.load_default()
         sub_font = ImageFont.load_default()
         badge_font = ImageFont.load_default()
 
-    td.text((396, 138), "GLOTTRIX", font=title_font, fill=(240, 249, 255, 255))
-    td.text((398, 238), "Speak Fluently. Think Globally.", font=sub_font, fill=(0, 240, 255, 255))
+    td.text((366, 146), "Native Cadence", font=title_font, fill=(24, 24, 27, 255))
+    td.text((370, 234), "Speak Naturally. Connect Worldwide.", font=sub_font, fill=(15, 118, 110, 255))
 
-    pill_text = "60+ LANGUAGES  |  AI VOICE  |  FLASHCARDS"
+    pill_text = "60+ LANGUAGES  |  VOICE COACH  |  FLASHCARDS"
     tb = td.textbbox((0, 0), pill_text, font=badge_font)
     tw = tb[2] - tb[0]
     th = tb[3] - tb[1]
-    px0, py0 = 398, 305
-    px1, py1 = px0 + tw + 44, py0 + th + 24
-    td.rounded_rectangle([px0, py0, px1, py1], radius=22, fill=(0, 240, 255, 36), outline=(0, 240, 255, 175), width=2)
-    td.text((px0 + 22, py0 + 10), pill_text, font=badge_font, fill=(224, 247, 255, 255))
+    px0, py0 = 370, 296
+    px1, py1 = px0 + tw + 40, py0 + th + 22
+    td.rounded_rectangle([px0, py0, px1, py1], radius=20, fill=(240, 253, 250, 255), outline=(153, 246, 228, 255), width=2)
+    td.text((px0 + 20, py0 + 9), pill_text, font=badge_font, fill=(17, 94, 89, 255))
 
     img = Image.alpha_composite(img, overlay)
     return img.convert("RGB")
@@ -169,9 +133,11 @@ def main() -> None:
     master.resize((180, 180), Image.Resampling.LANCZOS).save(PUBLIC_ICONS / "apple-touch-icon.png", format="PNG")
     master.resize((64, 64), Image.Resampling.LANCZOS).save(PUBLIC_DIR / "favicon.png", format="PNG")
 
-    splash = Image.new("RGB", (2732, 2732), (5, 7, 15))
-    emblem = master.resize((640, 640), Image.Resampling.LANCZOS)
-    splash.paste(emblem, ((2732 - 640) // 2, (2732 - 640) // 2))
+    splash = Image.new("RGB", (2732, 2732), (247, 245, 240))
+    emblem = master.resize((560, 560), Image.Resampling.LANCZOS)
+    mask = Image.new("L", (560, 560), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, 560, 560], radius=124, fill=255)
+    splash.paste(emblem, ((2732 - 560) // 2, (2732 - 560) // 2), mask)
     splash.save(STORE_DIR / "splash-2732.png", format="PNG")
 
     # Populate Capacitor iOS AppIcon & Splash assets
@@ -193,11 +159,12 @@ def main() -> None:
                 with Image.open(png_path) as orig:
                     target_size = orig.size
                 if "splash" in png_path.name:
-                    # Center emblem on dark obsidian canvas of matching aspect ratio
-                    canvas = Image.new("RGB", target_size, (5, 7, 15))
-                    side = max(48, int(min(target_size) * 0.36))
+                    canvas = Image.new("RGB", target_size, (247, 245, 240))
+                    side = max(48, int(min(target_size) * 0.32))
                     em = master.resize((side, side), Image.Resampling.LANCZOS)
-                    canvas.paste(em, ((target_size[0] - side) // 2, (target_size[1] - side) // 2))
+                    m_em = Image.new("L", (side, side), 0)
+                    ImageDraw.Draw(m_em).rounded_rectangle([0, 0, side, side], radius=max(8, side // 5), fill=255)
+                    canvas.paste(em, ((target_size[0] - side) // 2, (target_size[1] - side) // 2), m_em)
                     canvas.save(png_path, format="PNG")
                 elif "ic_launcher" in png_path.name:
                     if "round" in png_path.name:
@@ -214,7 +181,7 @@ def main() -> None:
 
     feature = draw_feature_graphic()
     feature.save(STORE_DIR / "feature-graphic-1024x500.png", format="PNG")
-    print("Generated all Glottrix brand, web & native store assets.")
+    print("Generated all Native Cadence brand, web & native store assets.")
 
 
 if __name__ == "__main__":

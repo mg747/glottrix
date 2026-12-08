@@ -1,4 +1,4 @@
-"""Comprehensive automated API & logic tests for Glottrix backend."""
+"""Comprehensive automated API & logic tests for Native Cadence backend."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def test_health_and_meta(client: TestClient):
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
-    assert body["app"] == "Glottrix"
+    assert body["app"] == "Native Cadence"
 
     m = client.get("/api/meta")
     assert m.status_code == 200
@@ -82,7 +82,7 @@ def test_register_login_profile_and_delete_account(client: TestClient):
     reg = client.post(
         "/api/auth/register",
         json={
-            "email": "ada@glottrix.app",
+            "email": "ada@nativecadence.app",
             "username": "AdaPolyglot",
             "password": "password123",
             "native_lang": "English",
@@ -111,10 +111,10 @@ def test_register_login_profile_and_delete_account(client: TestClient):
     assert upd.json()["user"]["cefr_level"] == "B1"
     assert upd.json()["user"]["onboarding_completed"] is True
 
-    login = client.post("/api/auth/login", json={"email": "ada@glottrix.app", "password": "password123"})
+    login = client.post("/api/auth/login", json={"email": "ada@nativecadence.app", "password": "password123"})
     assert login.status_code == 200
 
-    bad = client.post("/api/auth/login", json={"email": "ada@glottrix.app", "password": "wrong"})
+    bad = client.post("/api/auth/login", json={"email": "ada@nativecadence.app", "password": "wrong"})
     assert bad.status_code == 401
 
     dele = client.delete("/api/auth/account", headers=headers)
@@ -163,7 +163,7 @@ def test_guest_upgrade_deck_srs_and_billing(client: TestClient):
     up = client.post(
         "/api/auth/upgrade-guest",
         headers=headers,
-        json={"email": "upgraded@glottrix.app", "username": "KenjiLearner", "password": "secretpassword"},
+        json={"email": "upgraded@nativecadence.app", "username": "KenjiLearner", "password": "secretpassword"},
     )
     assert up.status_code == 200
     assert up.json()["user"]["is_guest"] is False
@@ -288,18 +288,18 @@ def test_contact_phrasebook_and_legal_routes(client: TestClient):
 
     contact = client.post(
         "/api/contact",
-        json={"name": "Maya", "email": "maya@example.com", "subject": "Feedback", "message": "Love the new Glottrix app!"},
+        json={"name": "Maya", "email": "maya@example.com", "subject": "Feedback", "message": "Love the new Native Cadence app!"},
     )
     assert contact.status_code == 200
-    assert contact.json()["ticket_id"].startswith("GLX-")
+    assert contact.json()["ticket_id"].startswith("NC-")
 
     priv = client.get("/privacy")
     assert priv.status_code == 200
-    assert "Glottrix Privacy Policy" in priv.text
+    assert "Native Cadence Privacy Policy" in priv.text
 
     terms = client.get("/terms")
     assert terms.status_code == 200
-    assert "Glottrix Terms of Service" in terms.text
+    assert "Native Cadence Terms of Service" in terms.text
 
 
 def test_tts_regional_accent_resolution(client: TestClient):
@@ -329,9 +329,9 @@ def test_tts_regional_accent_resolution(client: TestClient):
                 json={"text": "¡Hola parce!", "language": "Spanish", "partner_id": "mateo", "rate": 0.75},
             )
             assert r_col.status_code == 200
-            assert r_col.headers["x-glottrix-voice"] == "es-CO-GonzaloNeural"
-            assert r_col.headers["x-glottrix-engine"] == "edge-tts"
-            assert r_col.headers["x-glottrix-tempo-applied"] == "true"
+            assert r_col.headers["x-cadence-voice"] == "es-CO-GonzaloNeural"
+            assert r_col.headers["x-cadence-engine"] == "edge-tts"
+            assert r_col.headers["x-cadence-tempo-applied"] == "true"
 
             r_mad = client.post(
                 "/api/tts",
@@ -339,7 +339,7 @@ def test_tts_regional_accent_resolution(client: TestClient):
                 json={"text": "¡Hola!", "language": "Spanish", "partner_id": "lucia-madrid", "rate": 1.0},
             )
             assert r_mad.status_code == 200
-            assert r_mad.headers["x-glottrix-voice"] == "es-ES-ElviraNeural"
+            assert r_mad.headers["x-cadence-voice"] == "es-ES-ElviraNeural"
 
             r_osa = client.post(
                 "/api/tts",
@@ -347,7 +347,7 @@ def test_tts_regional_accent_resolution(client: TestClient):
                 json={"text": "こんにちは！", "language": "Japanese", "partner_id": "haruto"},
             )
             assert r_osa.status_code == 200
-            assert r_osa.headers["x-glottrix-voice"] == "ja-JP-KeitaNeural"
+            assert r_osa.headers["x-cadence-voice"] == "ja-JP-KeitaNeural"
     finally:
         gemini_service._gemini_tts_unavailable = False
 
@@ -423,9 +423,9 @@ def test_tts_gemini_v1beta_clean_and_engine_routing(client: TestClient):
                 json={"text": "Ọb'ọ̀khiẹn! Ẹni mẹn ọre Adesuwa.", "language": "Edo", "partner_id": "adesuwa-benin"},
             )
             assert r_edo_m.status_code == 200
-            assert r_edo_m.headers["x-glottrix-engine"] == "gemini-tts"
-            assert r_edo_m.headers["x-glottrix-voice"] == "en-za-advisor-2"
-            assert r_edo_f.headers["x-glottrix-voice"] == "en-za-podcaster-6"
+            assert r_edo_m.headers["x-cadence-engine"] == "gemini-tts"
+            assert r_edo_m.headers["x-cadence-voice"] == "en-za-advisor-2"
+            assert r_edo_f.headers["x-cadence-voice"] == "en-za-podcaster-6"
 
             # 2. Igbo state F & M voices
             r_igbo_f = client.post(
@@ -438,8 +438,8 @@ def test_tts_gemini_v1beta_clean_and_engine_routing(client: TestClient):
                 headers=headers,
                 json={"text": "Nnọọ! Abụ m Ikechukwu.", "language": "Igbo", "partner_id": "ikechukwu-umuahia"},
             )
-            assert r_igbo_f.headers["x-glottrix-voice"] == "en-za-podcaster-6"
-            assert r_igbo_m.headers["x-glottrix-voice"] == "en-za-commercial-1"
+            assert r_igbo_f.headers["x-cadence-voice"] == "en-za-podcaster-6"
+            assert r_igbo_m.headers["x-cadence-voice"] == "en-za-commercial-1"
 
             # 3. Generic Voice Coach persona ("Aoede"/"Puck") resolves to language-native F/M Gemini voice
             r_coach_igbo_m = client.post(
@@ -452,8 +452,8 @@ def test_tts_gemini_v1beta_clean_and_engine_routing(client: TestClient):
                 headers=headers,
                 json={"text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ!", "language": "Punjabi", "voice": "Aoede"},
             )
-            assert r_coach_igbo_m.headers["x-glottrix-voice"] == "en-za-advisor-2"
-            assert r_coach_pa_f.headers["x-glottrix-voice"] == "pa-in-storyteller-1"
+            assert r_coach_igbo_m.headers["x-cadence-voice"] == "en-za-advisor-2"
+            assert r_coach_pa_f.headers["x-cadence-voice"] == "pa-in-storyteller-1"
 
             # 4. Edge-preferred regional accents route to edge-tts BEFORE Gemini even when Gemini is healthy
             for pid, lang, expected_edge in [
@@ -469,8 +469,8 @@ def test_tts_gemini_v1beta_clean_and_engine_routing(client: TestClient):
                     json={"text": "Sample greeting", "language": lang, "partner_id": pid},
                 )
                 assert r_edge.status_code == 200
-                assert r_edge.headers["x-glottrix-engine"] == "edge-tts"
-                assert r_edge.headers["x-glottrix-voice"] == expected_edge
+                assert r_edge.headers["x-cadence-engine"] == "edge-tts"
+                assert r_edge.headers["x-cadence-voice"] == expected_edge
     finally:
         settings.GEMINI_API_KEY = prev_key
         gemini_service._tts_client = prev_tts_client

@@ -9,9 +9,10 @@ import type {
   VisionScene,
 } from "./types";
 
-const TOKEN_KEY = "glottrix_token";
-const META_CACHE_KEY = "glottrix_meta_cache";
-const USER_CACHE_KEY = "glottrix_user_cache";
+const TOKEN_KEY = "nativecadence_token";
+const LEGACY_TOKEN_KEY = "glottrix_token";
+const META_CACHE_KEY = "nativecadence_meta_cache";
+const USER_CACHE_KEY = "nativecadence_user_cache";
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "";
 
 export class ApiError extends Error {
@@ -107,12 +108,17 @@ export function stopSpeaking(): void {
 }
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
 }
 
 export function setStoredToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+  }
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -362,7 +368,9 @@ export const api = {
         }),
       });
       if (!res.ok) throw new Error("TTS request failed");
-      tempoAppliedByServer = res.headers.get("X-Glottrix-Tempo-Applied") === "true";
+      tempoAppliedByServer =
+        res.headers.get("X-Cadence-Tempo-Applied") === "true" ||
+        res.headers.get("X-Glottrix-Tempo-Applied") === "true";
       blob = await res.blob();
     } catch {
       // Offline / network fallback via browser Web Speech API with regional BCP-47 locale selection

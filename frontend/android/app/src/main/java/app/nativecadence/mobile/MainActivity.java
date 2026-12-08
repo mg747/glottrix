@@ -1,4 +1,4 @@
-package app.glottrix.mobile;
+package app.nativecadence.mobile;
 
 import com.getcapacitor.BridgeActivity;
 

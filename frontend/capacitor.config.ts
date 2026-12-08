@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "app.glottrix.mobile",
-  appName: "Glottrix",
+  appId: "app.nativecadence.mobile",
+  appName: "Native Cadence",
   webDir: "dist",
   server: {
     androidScheme: "https",
@@ -10,12 +10,12 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchShowDuration: 1500,
-      backgroundColor: "#05070e",
+      backgroundColor: "#F7F5F0",
       showSpinner: false,
     },
     StatusBar: {
-      style: "DARK",
-      backgroundColor: "#05070e",
+      style: "LIGHT",
+      backgroundColor: "#F7F5F0",
     },
   },
 };

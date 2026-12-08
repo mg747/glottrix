@@ -1,4 +1,4 @@
-"""FastAPI application for Glottrix Web, PWA, and Mobile App Store clients."""
+"""FastAPI application for Native Cadence Web, PWA, and Mobile App Store clients."""
 
 from __future__ import annotations
 
@@ -60,9 +60,9 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Glottrix API",
+    title="Native Cadence API",
     version=settings.APP_VERSION,
-    description="AI Language Immersion, Live Pronunciation & Spaced Repetition API",
+    description="Spoken Language Coaching, Pronunciation & Spaced Repetition API",
     lifespan=lifespan,
 )
 
@@ -274,6 +274,7 @@ def meta() -> dict[str, Any]:
         "app_name": settings.APP_NAME,
         "tagline": settings.APP_TAGLINE,
         "version": settings.APP_VERSION,
+        "support_email": settings.SUPPORT_EMAIL,
         "languages": LANGUAGES,
         "language_names": LANGUAGE_NAMES,
         "cefr_levels": CEFR_LEVELS,
@@ -317,13 +318,13 @@ def register(req: RegisterRequest) -> dict[str, Any]:
                 req.target_lang,
                 req.cefr_level,
                 today,
-                username_clean or "Glottrix",
+                username_clean or "Learner",
                 now_iso,
             ),
         )
         user_id = int(cur.lastrowid)
         seed_starter_vocab(conn, user_id, req.target_lang)
-        award_xp(conn, user_id, 25, "welcome", f"Initialized {req.target_lang} neural path", req.target_lang)
+        award_xp(conn, user_id, 25, "welcome", f"Started {req.target_lang} learning path", req.target_lang)
 
     user_row = _get_user_row(user_id)
     token = create_access_token(user_id, email_norm)
@@ -344,7 +345,7 @@ def login(req: LoginRequest) -> dict[str, Any]:
 @app.post("/api/auth/guest", dependencies=[Depends(rate_limit_auth)])
 def guest_session(req: GuestRequest) -> dict[str, Any]:
     suffix = secrets.token_hex(4)
-    email = f"explorer_{suffix}@guest.glottrix.app"
+    email = f"guest_{suffix}@guest.nativecadence.app"
     now_iso = datetime.now(timezone.utc).isoformat()
     today = today_utc_str()
     with get_conn() as conn:
@@ -357,13 +358,13 @@ def guest_session(req: GuestRequest) -> dict[str, Any]:
             """,
             (
                 email,
-                f"Explorer-{suffix[:4].upper()}",
+                f"Guest-{suffix[:4].upper()}",
                 hash_password(secrets.token_urlsafe(16)),
                 req.native_lang,
                 req.target_lang,
                 req.cefr_level,
                 today,
-                f"Glottrix{suffix}",
+                f"Cadence{suffix}",
                 now_iso,
             ),
         )
@@ -1065,10 +1066,10 @@ def tts(req: TtsRequest, _: dict[str, Any] = Depends(rate_limit_tts)) -> Respons
         content=audio_bytes,
         media_type=mime_type,
         headers={
-            "X-Glottrix-Engine": meta.get("engine", "unknown"),
-            "X-Glottrix-Voice": meta.get("voice", req.voice),
-            "X-Glottrix-Tempo-Applied": meta.get("tempo_applied", "false"),
-            "Access-Control-Expose-Headers": "X-Glottrix-Engine, X-Glottrix-Voice, X-Glottrix-Tempo-Applied",
+            "X-Cadence-Engine": meta.get("engine", "unknown"),
+            "X-Cadence-Voice": meta.get("voice", req.voice),
+            "X-Cadence-Tempo-Applied": meta.get("tempo_applied", "false"),
+            "Access-Control-Expose-Headers": "X-Cadence-Engine, X-Cadence-Voice, X-Cadence-Tempo-Applied",
         },
     )
 
@@ -1171,7 +1172,7 @@ def create_checkout(user: dict[str, Any] = Depends(get_current_user)) -> dict[st
     return {
         "mode": "preview",
         "checkout_url": None,
-        "message": "Stripe keys are not configured yet. Activate Glottrix Pro Preview instantly to test all Pro features.",
+        "message": "Stripe keys are not configured yet. Activate Native Cadence Pro Preview instantly to test all Pro features.",
     }
 
 
@@ -1197,7 +1198,7 @@ def verify_checkout_session(
     if user["tier"] != "pro":
         with get_conn() as conn:
             conn.execute("UPDATE users SET tier = 'pro' WHERE id = ?", (user["id"],))
-            award_xp(conn, user["id"], 50, "upgrade", "Upgraded to Glottrix Pro", user["target_lang"])
+            award_xp(conn, user["id"], 50, "upgrade", "Upgraded to Native Cadence Pro", user["target_lang"])
 
     return {"user": _serialize_user(_get_user_row(user["id"]))}
 
@@ -1208,7 +1209,7 @@ def activate_demo_pro(user: dict[str, Any] = Depends(get_current_user)) -> dict[
         raise HTTPException(status_code=403, detail="Demo upgrade disabled when live Stripe billing is active")
     with get_conn() as conn:
         conn.execute("UPDATE users SET tier = 'pro' WHERE id = ?", (user["id"],))
-        award_xp(conn, user["id"], 50, "upgrade", "Activated Glottrix Pro Preview", user["target_lang"])
+        award_xp(conn, user["id"], 50, "upgrade", "Activated Native Cadence Pro Preview", user["target_lang"])
     return {"user": _serialize_user(_get_user_row(user["id"]))}
 
 
@@ -1229,8 +1230,8 @@ def submit_contact(
         ticket_id = int(cur.lastrowid)
     return {
         "status": "received",
-        "ticket_id": f"GLX-{ticket_id:05d}",
-        "message": f"Thank you, {req.name.strip()}! Support ticket GLX-{ticket_id:05d} has been logged.",
+        "ticket_id": f"NC-{ticket_id:05d}",
+        "message": f"Thank you, {req.name.strip()}! Support ticket NC-{ticket_id:05d} has been logged.",
     }
 
 
@@ -1247,7 +1248,7 @@ def legal_privacy() -> dict[str, Any]:
             },
             {
                 "title": "Voice & Camera Processing",
-                "body": "Microphone recordings and Snap & Learn photos are sent securely over TLS solely to analyze pronunciation or translate visible text. Glottrix does not sell audio or image data.",
+                "body": "Microphone recordings and Snap & Learn photos are sent securely over TLS solely to analyze pronunciation or translate visible text. Native Cadence does not sell audio or image data.",
             },
             {
                 "title": "Account & Data Deletion",
@@ -1266,7 +1267,7 @@ def legal_terms() -> dict[str, Any]:
         "sections": [
             {
                 "title": "Use of Service",
-                "body": "Glottrix provides AI-powered language immersion, pronunciation feedback, and spaced repetition tools for personal educational use.",
+                "body": "Native Cadence provides AI-powered language coaching, pronunciation feedback, and spaced repetition tools for personal educational use.",
             },
             {
                 "title": "AI Cultural Partners Disclaimer",
@@ -1284,14 +1285,14 @@ def legal_terms() -> dict[str, Any]:
 def privacy_html() -> str:
     data = legal_privacy()
     blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in data["sections"])
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>Glottrix Privacy Policy</title><style>body{{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 20px;background:#05070e;color:#e2e8f0;line-height:1.6}}h1,h2{{color:#00f0ff}}</style></head><body><h1>Glottrix Privacy Policy</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Privacy Policy</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#F7F5F0;color:#18181B;line-height:1.65}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}</style></head><body><h1>Native Cadence Privacy Policy</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
 
 
 @app.get("/terms", response_class=HTMLResponse)
 def terms_html() -> str:
     data = legal_terms()
     blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in data["sections"])
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>Glottrix Terms of Service</title><style>body{{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 20px;background:#05070e;color:#e2e8f0;line-height:1.6}}h1,h2{{color:#00f0ff}}</style></head><body><h1>Glottrix Terms of Service</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Terms of Service</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#F7F5F0;color:#18181B;line-height:1.65}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}</style></head><body><h1>Native Cadence Terms of Service</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
 
 
 @app.get("/favicon.ico", include_in_schema=False)

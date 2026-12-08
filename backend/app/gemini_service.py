@@ -232,7 +232,7 @@ class GeminiService:
     ) -> dict[str, Any]:
         ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
-            f"You are Glottrix's elite conversational language coach. "
+            f"You are Native Cadence's conversational language coach. "
             f"Target language: {target_lang}. Learner's native language: {native_lang}. "
             f"Learner CEFR level: {cefr_level}. Roleplay scenario: '{scenario_title}' ({scenario_setting}). "
             f"Respond naturally in {target_lang} tailored to {cefr_level} complexity, gently correct mistakes in {native_lang}, "
@@ -255,7 +255,7 @@ class GeminiService:
     ) -> dict[str, Any]:
         ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
-            f"You are Glottrix's elite conversational language coach. "
+            f"You are Native Cadence's conversational language coach. "
             f"Target language: {target_lang}. Learner's native language: {native_lang}. "
             f"Learner CEFR level: {cefr_level}. Roleplay scenario: '{scenario_title}' ({scenario_setting}). "
             f"Open the roleplay scene naturally in character with a warm, realistic greeting and first question in {target_lang} "
@@ -360,7 +360,7 @@ class GeminiService:
         style: str,
     ) -> dict[str, Any]:
         system_instruction = (
-            f"You are Glottrix Lexicon operating in '{style}' editorial style. "
+            f"You are Native Cadence Dictionary operating in '{style}' editorial style. "
             f"Explain the {target_lang} word or expression clearly for a {native_lang} speaker. "
             f"Provide accurate IPA/phonetics, syllable breakdown, register, crisp nuance, 2 vivid example sentences, and common collocations."
         )
@@ -379,7 +379,7 @@ class GeminiService:
         native_lang: str,
     ) -> dict[str, Any]:
         system_instruction = (
-            f"You are Glottrix Snap & Learn visual immersion translator. "
+            f"You are Native Cadence Snap & Learn visual translation assistant. "
             f"Extract key visible text, signs, menus, or objects from the image, translate and explain them in {native_lang} "
             f"(highlighting {target_lang} terms if present, or teaching how to name/order them in {target_lang}), "
             f"and provide practical cultural context."
@@ -421,7 +421,7 @@ class GeminiService:
             else ""
         )
         system_instruction = (
-            f"You are Glottrix's travel phrasebook linguist. Create exactly 6 essential survival phrases in {target_lang} "
+            f"You are Native Cadence's travel phrasebook linguist. Create exactly 6 essential survival phrases in {target_lang} "
             f"for a {native_lang} traveler across categories: Greetings, Polite, Dining, Travel, Appreciation, Shopping, Social, or Emergency. "
             f"Provide authentic native phrasing, clear easy-to-read phonetics, and concise {native_lang} meanings.{ortho_note}{avoid_note}"
         )

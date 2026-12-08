@@ -236,7 +236,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
         language: targetLang,
         phonetic: msg.phonetic || "",
         part_of_speech: "phrase",
-        definition: msg.translation || "Conversational expression from AI Roleplay",
+        definition: msg.translation || "Conversational expression from Roleplay",
         examples: [msg.content],
       });
       onUserUpdate(res.user);
@@ -262,20 +262,20 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
       <div className="glass-panel rounded-3xl p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-cyan-300" />
-              1-on-1 AI Voice & Roleplay Studio
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-900 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-teal-700" />
+              1-on-1 Voice &amp; Roleplay Coach
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">{activeScenario?.setting}</p>
+            <p className="text-xs text-zinc-500 mt-0.5">{activeScenario?.setting}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowTranslations((v) => !v)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs text-zinc-700 hover:border-teal-600 flex items-center gap-1.5 font-medium"
             >
-              {showTranslations ? <Eye className="w-3.5 h-3.5 text-cyan-300" /> : <EyeOff className="w-3.5 h-3.5" />}
+              {showTranslations ? <Eye className="w-3.5 h-3.5 text-teal-700" /> : <EyeOff className="w-3.5 h-3.5" />}
               {showTranslations ? "Translations On" : "Immersion Only"}
             </button>
 
@@ -284,7 +284,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
               onClick={() =>
                 setPlaybackRate((r) => (r === 1.0 ? 0.75 : r === 0.75 ? 1.15 : 1.0))
               }
-              className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-cyan-300"
+              className="px-3 py-1.5 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs font-mono font-semibold text-teal-800 hover:border-teal-600"
             >
               Audio {playbackRate}x
             </button>
@@ -292,7 +292,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
             <button
               type="button"
               onClick={handleClear}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-500/15 border border-slate-700 hover:border-rose-400/40 text-xs text-slate-300 hover:text-rose-200 flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-rose-50 border border-stone-300 hover:border-rose-300 text-xs text-zinc-600 hover:text-rose-700 flex items-center gap-1 font-medium"
             >
               <Trash2 className="w-3.5 h-3.5" /> Reset
             </button>
@@ -303,7 +303,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
                   api.stopSpeaking();
                   setSpeakingTag(null);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-xs text-rose-200 flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-700 font-semibold flex items-center gap-1"
               >
                 <Radio className="w-3.5 h-3.5 animate-pulse" /> Stop Audio
               </button>
@@ -313,11 +313,13 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
 
         <div className="grid sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Language to Master</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+              Language to Practice
+            </label>
             <select
               value={targetLang}
               onChange={(e) => setTargetLang(e.target.value)}
-              className="w-full rounded-xl bg-slate-950/85 border border-slate-700 px-3 py-2 text-sm text-cyan-200 focus:outline-none focus:border-cyan-400"
+              className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-teal-800 font-medium focus:outline-none focus:border-teal-600"
             >
               {meta.language_names.map((l) => (
                 <option key={l} value={l}>
@@ -327,11 +329,13 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
             </select>
           </div>
           <div>
-            <label className="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Roleplay Scenario</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+              Roleplay Scenario
+            </label>
             <select
               value={scenarioId}
               onChange={(e) => setScenarioId(e.target.value)}
-              className="w-full rounded-xl bg-slate-950/85 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"
+              className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-teal-600"
             >
               {meta.scenarios.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -341,11 +345,13 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
             </select>
           </div>
           <div>
-            <label className="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Voice & State / Dialect</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+              Voice &amp; Regional Dialect
+            </label>
             <select
               value={voiceKey}
               onChange={(e) => setVoiceKey(e.target.value)}
-              className="w-full rounded-xl bg-slate-950/85 border border-slate-700 px-3 py-2 text-sm text-violet-200 focus:outline-none focus:border-violet-400"
+              className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-800 focus:outline-none focus:border-teal-600"
             >
               {voicePresets.map((vp) => (
                 <option key={vp.key} value={vp.key}>
@@ -358,29 +364,31 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
       </div>
 
       {voiceTip && (
-        <div className="glass-panel rounded-2xl p-4 border-emerald-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="glass-panel rounded-2xl p-4 border-emerald-300 bg-emerald-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex flex-col items-center justify-center">
-              <Gauge className="w-4 h-4 text-emerald-300" />
-              <span className="text-xs font-mono font-bold text-emerald-200">{voiceTip.score}%</span>
+            <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 flex flex-col items-center justify-center shrink-0">
+              <Gauge className="w-4 h-4 text-emerald-700" />
+              <span className="text-xs font-mono font-bold text-emerald-900">{voiceTip.score}%</span>
             </div>
             <div>
-              <div className="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Pronunciation Telemetry</div>
-              <div className="text-sm text-white">{voiceTip.feedback}</div>
-              <div className="text-xs text-slate-400 mt-0.5">Tip: {voiceTip.tip}</div>
+              <div className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">
+                Pronunciation Feedback
+              </div>
+              <div className="text-sm text-zinc-900 font-medium">{voiceTip.feedback}</div>
+              <div className="text-xs text-zinc-600 mt-0.5">Tip: {voiceTip.tip}</div>
             </div>
           </div>
         </div>
       )}
 
       {savedToast && (
-        <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-4 py-2 text-xs text-emerald-200">
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs text-emerald-900 font-medium">
           {savedToast}
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-rose-500/15 border border-rose-400/40 px-4 py-2.5 text-sm text-rose-200">
+        <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -389,9 +397,9 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
       <div className="glass-panel rounded-3xl p-4 sm:p-5 min-h-[340px] max-h-[52vh] overflow-y-auto space-y-4">
         {messages.length === 0 && (
           <div className="text-center py-12 space-y-3">
-            <div className="text-sm text-slate-300">
-              Start your <span className="text-cyan-300 font-semibold">{activeScenario?.title}</span> simulation in{" "}
-              <span className="text-cyan-300 font-semibold">{targetLang}</span>.
+            <div className="text-sm text-zinc-600">
+              Start your <span className="text-teal-700 font-semibold">{activeScenario?.title}</span> practice in{" "}
+              <span className="text-teal-700 font-semibold">{targetLang}</span>.
             </div>
             <button
               type="button"
@@ -399,7 +407,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
               disabled={loading}
               className="btn-primary px-5 py-2.5 rounded-xl text-xs"
             >
-              Let AI Coach Open the Scene
+              Start Conversation
             </button>
           </div>
         )}
@@ -409,17 +417,21 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
             <div
               className={`max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3 space-y-1.5 ${
                 m.role === "user"
-                  ? "bg-cyan-500/15 border border-cyan-400/35 text-white"
-                  : "bg-slate-900/90 border border-violet-400/25 text-slate-100"
+                  ? "bg-teal-700 text-white shadow-sm"
+                  : "bg-[#F4F1EA] border border-[#E5E0D5] text-zinc-900"
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300/80">
-                  {m.role === "user" ? "You" : "Glottrix Coach"}
+                <span
+                  className={`text-[10px] font-semibold uppercase tracking-wider ${
+                    m.role === "user" ? "text-teal-100" : "text-teal-800"
+                  }`}
+                >
+                  {m.role === "user" ? "You" : "Native Cadence Coach"}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {typeof m.pronunciation_score === "number" && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/20 text-white font-semibold">
                       Clarity {m.pronunciation_score}%
                     </span>
                   )}
@@ -430,8 +442,8 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
                         onClick={() => speakWithCoachVoice(m.content, activeScenario?.voice || "Aoede", `msg-${idx}`)}
                         className={`p-1 rounded-lg transition ${
                           speakingTag === `msg-${idx}` || (speakingTag === "latest" && idx === messages.length - 1)
-                            ? "text-cyan-100 bg-cyan-500/30 animate-pulse"
-                            : "text-cyan-300 hover:text-cyan-100 hover:bg-cyan-500/15"
+                            ? "text-white bg-teal-700 animate-pulse"
+                            : "text-teal-700 hover:bg-teal-100"
                         }`}
                         title="Play voice"
                       >
@@ -440,7 +452,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
                       <button
                         type="button"
                         onClick={() => handleSavePhrase(m)}
-                        className="text-emerald-300 hover:text-emerald-100 p-1 rounded-lg hover:bg-emerald-500/15"
+                        className="text-emerald-700 hover:text-emerald-900 p-1 rounded-lg hover:bg-emerald-100"
                         title="Save to Flashcard Dojo"
                       >
                         <BookmarkPlus className="w-3.5 h-3.5" />
@@ -452,20 +464,20 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
 
               <div className="text-sm sm:text-base font-medium leading-relaxed">{m.content}</div>
 
-              {m.phonetic && <div className="text-xs font-mono text-cyan-300/80">{m.phonetic}</div>}
+              {m.phonetic && <div className="text-xs font-mono text-teal-700">{m.phonetic}</div>}
 
               {showTranslations && m.translation && (
-                <div className="text-xs text-slate-300 pt-1 border-t border-slate-800">{m.translation}</div>
+                <div className="text-xs text-zinc-600 pt-1.5 border-t border-[#E2DDD2]">{m.translation}</div>
               )}
 
               {m.correction && (
-                <div className="text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-400/25 rounded-xl px-3 py-2 mt-1">
+                <div className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mt-1">
                   <span className="font-semibold">Coach Note:</span> {m.correction}
                 </div>
               )}
 
               {m.cultural_note && (
-                <div className="text-xs text-violet-200 bg-violet-500/10 border border-violet-400/25 rounded-xl px-3 py-2">
+                <div className="text-xs text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2">
                   <span className="font-semibold">Culture:</span> {m.cultural_note}
                 </div>
               )}
@@ -474,9 +486,9 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
         ))}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-cyan-300 font-mono px-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-            Glottrix neural coach is formulating response...
+          <div className="flex items-center gap-2 text-xs text-teal-700 font-medium px-2">
+            <span className="w-2 h-2 rounded-full bg-teal-600 animate-ping" />
+            Preparing coaching response...
           </div>
         )}
         <div ref={bottomRef} />
@@ -490,7 +502,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
               key={idx}
               type="button"
               onClick={() => sendMessage(s)}
-              className="text-xs px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-cyan-500/20 border border-cyan-400/25 text-cyan-200 transition"
+              className="text-xs px-3 py-1.5 rounded-full bg-white hover:bg-teal-50 border border-stone-300 hover:border-teal-500 text-teal-900 font-medium transition shadow-sm"
             >
               {s}
             </button>
@@ -512,8 +524,8 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
           disabled={loading}
           className={`p-3 rounded-xl border transition shrink-0 ${
             recording
-              ? "bg-rose-500/25 border-rose-400 text-rose-200 animate-pulse"
-              : "bg-cyan-500/15 border-cyan-400/35 text-cyan-300 hover:bg-cyan-500/25"
+              ? "bg-rose-50 border-rose-400 text-rose-700 animate-pulse"
+              : "bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100"
           }`}
           title={recording ? "Stop & analyze pronunciation" : "Hold/tap to speak"}
         >
@@ -525,7 +537,7 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={recording ? "Listening... tap stop when done" : `Speak or type in ${targetLang}...`}
-          className="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none"
+          className="flex-1 bg-transparent px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none"
         />
 
         <button

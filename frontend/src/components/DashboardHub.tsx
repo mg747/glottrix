@@ -58,9 +58,9 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
   }, []);
 
   const loadPhrasebook = (refresh = false) => {
-    const cacheKey = `glx_pb_${user.target_lang}`;
+    const cacheKey = `nc_pb_${user.target_lang}`;
     if (!refresh) {
-      const cached = localStorage.getItem(cacheKey);
+      const cached = localStorage.getItem(cacheKey) || localStorage.getItem(`glx_pb_${user.target_lang}`);
       if (cached) {
         try {
           setPhrases(JSON.parse(cached));
@@ -192,70 +192,70 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Hero Telemetry Banner */}
+      {/* Hero Summary Card */}
       <div className="glass-panel rounded-3xl p-6 sm:p-7 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-300">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
+              <Sparkles className="w-3.5 h-3.5 text-teal-700" />
               Active Track: {user.target_lang} • Level {user.cefr_level}
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900">
               Welcome back, <span className="gradient-text">{user.username}</span>
             </h1>
-            <p className="text-sm text-slate-300 max-w-xl">
-              You have <span className="text-cyan-300 font-semibold">{user.stats.deck_due} flashcards</span> ready for
-              review and live AI voice roleplay unlocked for {user.target_lang}.
+            <p className="text-sm text-zinc-600 max-w-xl">
+              You have <span className="text-teal-700 font-semibold">{user.stats.deck_due} flashcards</span> ready for
+              review and spoken roleplay ready in {user.target_lang}.
             </p>
           </div>
 
-          {/* Daily Goal + Streak Pills */}
+          {/* Daily Goal + Streak Tiles */}
           <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="rounded-2xl bg-slate-950/75 border border-cyan-400/20 px-4 py-3 text-center">
-              <div className="flex items-center justify-center gap-1 text-amber-400 font-display font-bold text-xl">
+            <div className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] px-4 py-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-amber-600 font-display font-bold text-xl">
                 <Flame className="w-5 h-5" />
                 {user.streak_days}
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Day Streak</div>
+              <div className="text-[11px] uppercase tracking-wider text-zinc-500 mt-0.5 font-medium">Day Streak</div>
             </div>
-            <div className="rounded-2xl bg-slate-950/75 border border-cyan-400/20 px-4 py-3 text-center">
-              <div className="flex items-center justify-center gap-1 text-cyan-300 font-display font-bold text-xl">
+            <div className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] px-4 py-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-teal-700 font-display font-bold text-xl">
                 <Zap className="w-5 h-5" />
                 {user.xp}
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Total XP</div>
+              <div className="text-[11px] uppercase tracking-wider text-zinc-500 mt-0.5 font-medium">Total XP</div>
             </div>
-            <div className="rounded-2xl bg-slate-950/75 border border-cyan-400/20 px-4 py-3 text-center">
-              <div className="text-emerald-300 font-display font-bold text-xl">{user.stats.deck_mastered}</div>
-              <div className="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Mastered</div>
+            <div className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] px-4 py-3 text-center">
+              <div className="text-emerald-700 font-display font-bold text-xl">{user.stats.deck_mastered}</div>
+              <div className="text-[11px] uppercase tracking-wider text-zinc-500 mt-0.5 font-medium">Mastered</div>
             </div>
           </div>
         </div>
 
         {/* Daily Goal Bar */}
-        <div className="mt-6 pt-5 border-t border-slate-800/80">
+        <div className="mt-6 pt-5 border-t border-[#E5E0D5]">
           <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-slate-300 font-medium">
+            <span className="text-zinc-700 font-medium">
               Daily Goal Progress ({user.daily_xp} / {user.daily_goal_xp} XP)
             </span>
-            <span className="font-mono text-cyan-300">{goalPct}%</span>
+            <span className="font-mono font-semibold text-teal-700">{goalPct}%</span>
           </div>
-          <div className="h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+          <div className="h-2.5 rounded-full bg-stone-200 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 transition-all duration-500"
               style={{ width: `${goalPct}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Onboarding / CEFR Quick Calibration (shown until calibrated or toggleable) */}
+      {/* Onboarding / CEFR Quick Calibration */}
       {!user.onboarding_completed && (
-        <div className="glass-panel rounded-3xl p-5 border-violet-400/35">
+        <div className="glass-panel rounded-3xl p-5 border-teal-200 bg-teal-50/40">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-violet-300">Quick Calibration</div>
-              <h2 className="font-display text-lg font-bold text-white mt-0.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-teal-700">Quick Calibration</div>
+              <h2 className="font-display text-lg font-bold text-zinc-900 mt-0.5">
                 Pick your current {user.target_lang} comfort level
               </h2>
             </div>
@@ -267,8 +267,8 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
                   onClick={() => handleQuickCefr(lvl.code)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                     user.cefr_level === lvl.code
-                      ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
-                      : "bg-slate-950/70 border-slate-800 text-slate-300 hover:border-cyan-400/40"
+                      ? "bg-teal-700 border-teal-700 text-white"
+                      : "bg-white border-stone-300 text-zinc-700 hover:border-teal-600"
                   }`}
                 >
                   {lvl.code}
@@ -286,12 +286,12 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
           onClick={() => onNavigate("coach")}
           className="glass-panel glass-panel-hover rounded-3xl p-5 text-left group"
         >
-          <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 mb-4">
+          <div className="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 mb-4">
             <Mic className="w-5 h-5" />
           </div>
-          <div className="font-display font-bold text-white group-hover:text-cyan-300 transition">AI Voice Coach</div>
-          <p className="text-xs text-slate-400 mt-1">Speak aloud for instant clarity scores & realistic roleplay.</p>
-          <div className="text-[11px] font-mono text-cyan-400 mt-3">+25 XP / Voice Turn →</div>
+          <div className="font-display font-bold text-zinc-900 group-hover:text-teal-700 transition">Voice Coach</div>
+          <p className="text-xs text-zinc-600 mt-1">Speak aloud for instant clarity scores &amp; realistic roleplay.</p>
+          <div className="text-[11px] font-semibold text-teal-700 mt-3">+25 XP / Voice Turn →</div>
         </button>
 
         <button
@@ -299,12 +299,12 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
           onClick={() => onNavigate("arena")}
           className="glass-panel glass-panel-hover rounded-3xl p-5 text-left group"
         >
-          <div className="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 mb-4">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700 mb-4">
             <Globe2 className="w-5 h-5" />
           </div>
-          <div className="font-display font-bold text-white group-hover:text-violet-300 transition">Cultural Arena</div>
-          <p className="text-xs text-slate-400 mt-1">Chat with regional AI partners with inline Neural Moderator tips.</p>
-          <div className="text-[11px] font-mono text-violet-300 mt-3">+15 XP / Exchange →</div>
+          <div className="font-display font-bold text-zinc-900 group-hover:text-indigo-700 transition">Cultural Partners</div>
+          <p className="text-xs text-zinc-600 mt-1">Chat with regional city partners with inline language tips.</p>
+          <div className="text-[11px] font-semibold text-indigo-700 mt-3">+15 XP / Exchange →</div>
         </button>
 
         <button
@@ -312,27 +312,27 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
           onClick={() => onNavigate("lexicon")}
           className="glass-panel glass-panel-hover rounded-3xl p-5 text-left group"
         >
-          <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mb-4">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 mb-4">
             <Layers className="w-5 h-5" />
           </div>
-          <div className="font-display font-bold text-white group-hover:text-emerald-300 transition">
+          <div className="font-display font-bold text-zinc-900 group-hover:text-emerald-700 transition">
             Flashcard Dojo ({user.stats.deck_due} due)
           </div>
-          <p className="text-xs text-slate-400 mt-1">Smart Dictionary, SM-2 spaced repetition & Snap & Learn camera.</p>
-          <div className="text-[11px] font-mono text-emerald-300 mt-3">Open Dojo →</div>
+          <p className="text-xs text-zinc-600 mt-1">Smart Dictionary, SM-2 spaced repetition &amp; Snap &amp; Learn camera.</p>
+          <div className="text-[11px] font-semibold text-emerald-700 mt-3">Open Dojo →</div>
         </button>
 
         <button
           type="button"
           onClick={startQuiz}
-          className="glass-panel glass-panel-hover rounded-3xl p-5 text-left group border-amber-400/25"
+          className="glass-panel glass-panel-hover rounded-3xl p-5 text-left group"
         >
-          <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 mb-4">
+          <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 mb-4">
             <Trophy className="w-5 h-5" />
           </div>
-          <div className="font-display font-bold text-white group-hover:text-amber-300 transition">5-Question Blitz Quiz</div>
-          <p className="text-xs text-slate-400 mt-1">AI-crafted micro-challenge tuned to your level & deck.</p>
-          <div className="text-[11px] font-mono text-amber-300 mt-3">Start Challenge →</div>
+          <div className="font-display font-bold text-zinc-900 group-hover:text-amber-700 transition">5-Question Blitz Quiz</div>
+          <p className="text-xs text-zinc-600 mt-1">Quick micro-challenge tuned to your level &amp; vocabulary deck.</p>
+          <div className="text-[11px] font-semibold text-amber-700 mt-3">Start Challenge →</div>
         </button>
       </div>
 
@@ -341,13 +341,13 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-cyan-300" />
-              <h2 className="font-display font-bold text-lg text-white">
+              <BookOpen className="w-4 h-4 text-teal-700" />
+              <h2 className="font-display font-bold text-lg text-zinc-900">
                 {user.target_lang} Survival Phrasebook
               </h2>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Tap any card to hear native audio. Saved locally for flights & offline travel.
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Tap any card to hear native pronunciation. Saved locally for flights &amp; offline travel.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -355,7 +355,7 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
               value={voiceKey}
               onChange={(e) => setVoiceKey(e.target.value)}
               aria-label="Phrasebook voice and dialect"
-              className="rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs text-violet-200 focus:outline-none focus:border-violet-400"
+              className="rounded-xl bg-white border border-stone-300 px-3 py-1.5 text-xs text-zinc-800 focus:outline-none focus:border-teal-600"
             >
               {voicePresets.map((vp) => (
                 <option key={vp.key} value={vp.key}>
@@ -367,20 +367,20 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
               type="button"
               onClick={() => loadPhrasebook(true)}
               disabled={phraseRefreshing}
-              className="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-mono text-cyan-200 hover:border-cyan-400/50 flex items-center gap-1 disabled:opacity-50"
-              title="Generate a fresh set of survival phrases with AI"
+              className="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-[11px] font-semibold text-teal-800 hover:border-teal-600 flex items-center gap-1.5 disabled:opacity-50"
+              title="Generate a fresh set of survival phrases"
             >
               <RefreshCw className={`w-3 h-3 ${phraseRefreshing ? "animate-spin" : ""}`} />
-              {phraseRefreshing ? "Generating..." : "New AI Phrases"}
+              {phraseRefreshing ? "Generating..." : "New Phrases"}
             </button>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-3 py-1 rounded-full w-fit">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full w-fit">
               <WifiOff className="w-3 h-3" /> {phraseSource === "offline-curated" ? "CURATED OFFLINE" : "OFFLINE CACHED"}
             </span>
           </div>
         </div>
 
         {hubNotice && (
-          <div className="rounded-xl bg-cyan-500/15 border border-cyan-400/35 px-4 py-2 text-xs text-cyan-200">
+          <div className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-2 text-xs text-teal-900">
             {hubNotice}
           </div>
         )}
@@ -389,26 +389,26 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
           {phrases.map((p, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-slate-950/75 hover:bg-slate-900 border border-slate-800 hover:border-cyan-400/40 p-4 text-left transition flex flex-col justify-between gap-2"
+              className="rounded-2xl bg-[#FAF8F4] hover:bg-white border border-[#E5E0D5] hover:border-teal-300 p-4 text-left transition flex flex-col justify-between gap-2 shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70">
                   {p.category}
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => handlePlayPhrase(p.phrase)}
-                    className="p-1.5 rounded-lg hover:bg-cyan-500/15 text-slate-300 hover:text-cyan-200"
+                    className="p-1.5 rounded-lg hover:bg-teal-50 text-zinc-600 hover:text-teal-700"
                     title="Hear pronunciation"
                     aria-label={`Play ${p.phrase}`}
                   >
-                    <Volume2 className={`w-4 h-4 ${speakingText === p.phrase ? "text-emerald-400 animate-pulse" : ""}`} />
+                    <Volume2 className={`w-4 h-4 ${speakingText === p.phrase ? "text-teal-700 animate-pulse" : ""}`} />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSavePhraseToDeck(p)}
-                    className="p-1.5 rounded-lg hover:bg-emerald-500/15 text-emerald-300 hover:text-emerald-200"
+                    className="p-1.5 rounded-lg hover:bg-emerald-50 text-emerald-700 hover:text-emerald-800"
                     title="Save to Flashcard Dojo"
                     aria-label={`Save ${p.phrase} to Flashcard Dojo`}
                   >
@@ -421,9 +421,9 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
                 onClick={() => handlePlayPhrase(p.phrase)}
                 className="text-left space-y-1.5"
               >
-                <div className="font-semibold text-white text-sm">{p.phrase}</div>
-                <div className="text-xs font-mono text-cyan-300/80">{p.phonetic}</div>
-                <div className="text-xs text-slate-400">{p.meaning}</div>
+                <div className="font-semibold text-zinc-900 text-sm">{p.phrase}</div>
+                <div className="text-xs font-mono text-teal-700">{p.phonetic}</div>
+                <div className="text-xs text-zinc-600">{p.meaning}</div>
               </button>
             </div>
           ))}
@@ -432,17 +432,17 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
 
       {/* Blitz Quiz Modal */}
       {quizOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-zinc-950/45 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <div className="font-display font-bold text-lg text-white flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-400" />
+              <div className="font-display font-bold text-lg text-zinc-900 flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-amber-600" />
                 {user.target_lang} Blitz Quiz
               </div>
               <button
                 type="button"
                 onClick={closeQuiz}
-                className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-900"
+                className="text-xs text-zinc-600 hover:text-zinc-900 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 font-medium"
               >
                 Close
               </button>
@@ -450,30 +450,30 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
 
             {quizLoading && (
               <div className="py-12 text-center space-y-3">
-                <div className="w-10 h-10 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin mx-auto" />
-                <div className="text-sm text-slate-300">Crafting {user.cefr_level} challenge with Gemini AI...</div>
+                <div className="w-10 h-10 rounded-full border-2 border-teal-700 border-t-transparent animate-spin mx-auto" />
+                <div className="text-sm text-zinc-600">Preparing {user.cefr_level} challenge...</div>
               </div>
             )}
 
-            {quizError && <div className="text-sm text-rose-300 bg-rose-500/10 p-4 rounded-2xl">{quizError}</div>}
+            {quizError && <div className="text-sm text-rose-700 bg-rose-50 border border-rose-200 p-4 rounded-2xl">{quizError}</div>}
 
             {!quizLoading && !quizError && !quizDone && questions[qIndex] && (
               <div className="space-y-4">
-                <div className="flex justify-between text-xs font-mono text-slate-400">
+                <div className="flex justify-between text-xs font-mono text-zinc-500">
                   <span>
                     Question {qIndex + 1} / {questions.length}
                   </span>
                   <span>Score: {score}</span>
                 </div>
-                <div className="text-base font-semibold text-white">{questions[qIndex].prompt}</div>
+                <div className="text-base font-semibold text-zinc-900">{questions[qIndex].prompt}</div>
                 <div className="space-y-2.5">
                   {questions[qIndex].options.map((opt, idx) => {
                     const isPicked = selectedOpt === idx;
                     const isRight = idx === questions[qIndex].correct_index;
-                    let cls = "bg-slate-950/80 border-slate-800 text-slate-200 hover:border-cyan-400/50";
+                    let cls = "bg-[#FAF8F4] border-[#E5E0D5] text-zinc-800 hover:border-teal-500";
                     if (selectedOpt !== null) {
-                      if (isRight) cls = "bg-emerald-500/20 border-emerald-400 text-emerald-200";
-                      else if (isPicked) cls = "bg-rose-500/20 border-rose-400 text-rose-200";
+                      if (isRight) cls = "bg-emerald-50 border-emerald-500 text-emerald-900";
+                      else if (isPicked) cls = "bg-rose-50 border-rose-400 text-rose-900";
                     }
                     return (
                       <button
@@ -483,14 +483,14 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
                         className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition flex items-center justify-between ${cls}`}
                       >
                         <span>{opt}</span>
-                        {selectedOpt !== null && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-                        {selectedOpt !== null && isPicked && !isRight && <XCircle className="w-4 h-4 text-rose-400" />}
+                        {selectedOpt !== null && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+                        {selectedOpt !== null && isPicked && !isRight && <XCircle className="w-4 h-4 text-rose-600" />}
                       </button>
                     );
                   })}
                 </div>
                 {selectedOpt !== null && (
-                  <div className="text-xs text-cyan-200 bg-cyan-500/10 border border-cyan-400/20 rounded-xl p-3">
+                  <div className="text-xs text-teal-900 bg-teal-50 border border-teal-200 rounded-xl p-3">
                     {questions[qIndex].explanation}
                   </div>
                 )}
@@ -502,11 +502,11 @@ export const DashboardHub: React.FC<Props> = ({ user, meta, onUserUpdate, onNavi
                 <div className="text-4xl font-display font-bold gradient-text">
                   {score} / {questions.length}
                 </div>
-                <div className="text-sm text-slate-300">
-                  Awesome run! You earned <span className="text-cyan-300 font-bold">+{score * 10 + 15} XP</span>.
+                <div className="text-sm text-zinc-600">
+                  Well done! You earned <span className="text-teal-700 font-bold">+{score * 10 + 15} XP</span>.
                 </div>
                 <button type="button" onClick={closeQuiz} className="btn-primary px-6 py-2.5 rounded-xl text-sm">
-                  Back to Hub
+                  Back to Home
                 </button>
               </div>
             )}

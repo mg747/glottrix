@@ -1,1 +1,1 @@
-"""Glottrix backend package."""
+"""Native Cadence backend package."""

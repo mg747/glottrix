@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Glottrix</string>
+        <string>Native Cadence</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -46,10 +46,10 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Glottrix uses your microphone to transcribe your spoken language practice and evaluate pronunciation clarity.</string>
+	<string>Native Cadence uses your microphone to transcribe your spoken language practice and evaluate pronunciation clarity.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Glottrix uses your camera for Snap &amp; Learn to translate real-world signs, menus, and text.</string>
+	<string>Native Cadence uses your camera for Snap &amp; Learn to translate real-world signs, menus, and text.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Glottrix lets you choose saved photos of menus or notes for Snap &amp; Learn visual translation.</string>
+	<string>Native Cadence lets you choose saved photos of menus or notes for Snap &amp; Learn visual translation.</string>
 </dict>
 </plist>

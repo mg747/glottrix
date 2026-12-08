@@ -12,8 +12,8 @@ load_dotenv(BASE_DIR / ".env", override=True)
 
 
 class Settings:
-    APP_NAME: str = "Glottrix"
-    APP_TAGLINE: str = "Speak Fluently. Think Globally."
+    APP_NAME: str = "Native Cadence"
+    APP_TAGLINE: str = "Speak Naturally. Connect Worldwide."
     APP_VERSION: str = "1.0.0"
     GEMINI_API_KEY: str = os.environ.get("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL: str = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
@@ -36,8 +36,8 @@ class Settings:
     STRIPE_CANCEL_URL: str = os.environ.get(
         "STRIPE_CANCEL_URL", "http://localhost:5173/?upgrade=cancelled"
     ).strip()
-    APP_URL: str = os.environ.get("APP_URL", "https://glottrix.app").strip()
-    SUPPORT_EMAIL: str = os.environ.get("SUPPORT_EMAIL", "support@glottrix.app").strip()
+    APP_URL: str = os.environ.get("APP_URL", "https://nativecadence.app").strip()
+    SUPPORT_EMAIL: str = os.environ.get("SUPPORT_EMAIL", "support@nativecadence.app").strip()
     RATE_LIMIT_ENABLED: bool = os.environ.get("RATE_LIMIT_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
     RATE_LIMIT_AI_PER_MIN: int = int(os.environ.get("RATE_LIMIT_AI_PER_MIN", "30"))
     RATE_LIMIT_TTS_PER_MIN: int = int(os.environ.get("RATE_LIMIT_TTS_PER_MIN", "60"))
