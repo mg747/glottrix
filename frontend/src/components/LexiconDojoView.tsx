@@ -200,7 +200,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
               subTab === "dictionary"
                 ? "bg-teal-700 text-white shadow-sm"
-                : "bg-[#FAF8F4] border border-[#E5E0D5] text-zinc-700 hover:text-zinc-900"
+                : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             <Search className="w-4 h-4" /> Smart Dictionary
@@ -211,7 +211,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
               subTab === "dojo"
                 ? "bg-emerald-700 text-white shadow-sm"
-                : "bg-[#FAF8F4] border border-[#E5E0D5] text-zinc-700 hover:text-zinc-900"
+                : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             <Layers className="w-4 h-4" /> Flashcard Dojo ({user.stats.deck_due} due)
@@ -222,7 +222,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
               subTab === "snap"
                 ? "bg-indigo-700 text-white shadow-sm"
-                : "bg-[#FAF8F4] border border-[#E5E0D5] text-zinc-700 hover:text-zinc-900"
+                : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
             <Camera className="w-4 h-4" /> Snap &amp; Learn
@@ -233,7 +233,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
           <select
             value={targetLang}
             onChange={(e) => setTargetLang(e.target.value)}
-            className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-xs text-teal-800 font-medium focus:outline-none focus:border-teal-600"
+            className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-teal-800 dark:text-teal-300 font-medium focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           >
             {meta.language_names.map((l) => (
               <option key={l} value={l}>
@@ -245,7 +245,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
             value={voiceKey}
             onChange={(e) => setVoiceKey(e.target.value)}
             aria-label="Dictionary voice and dialect"
-            className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-xs text-zinc-700 focus:outline-none focus:border-teal-600"
+            className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           >
             {voicePresets.map((vp) => (
               <option key={vp.key} value={vp.key}>
@@ -257,8 +257,8 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
       </div>
 
       {savedNotice && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs text-emerald-900 font-medium flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-700" /> {savedNotice}
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/35 px-4 py-2 text-xs text-emerald-900 dark:text-emerald-200 font-medium flex items-center gap-2">
+          <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-300" /> {savedNotice}
         </div>
       )}
 
@@ -268,7 +268,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
           <form onSubmit={handleLookup} className="glass-panel rounded-3xl p-5 space-y-4">
             <div className="grid sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                   Word or Expression
                 </label>
                 <input
@@ -276,17 +276,17 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                   value={word}
                   onChange={(e) => setWord(e.target.value)}
                   placeholder={`Search a ${targetLang} word, idiom, or phrase...`}
-                  className="w-full rounded-xl bg-white border border-stone-300 px-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-4 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                   Editorial Style
                 </label>
                 <select
                   value={style}
                   onChange={(e) => setStyle(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
                 >
                   {meta.dictionary_styles.map((s) => (
                     <option key={s} value={s}>
@@ -302,7 +302,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
           </form>
 
           {dictError && (
-            <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
               {dictError}
             </div>
           )}
@@ -312,16 +312,16 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="font-display text-3xl font-bold text-zinc-900">{entry.word}</h2>
-                    <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                    <h2 className="font-display text-3xl font-bold text-zinc-900 dark:text-zinc-50">{entry.word}</h2>
+                    <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-500/30">
                       {entry.part_of_speech}
                     </span>
-                    <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/30">
                       {entry.register_tone}
                     </span>
                   </div>
-                  <div className="text-sm font-mono text-teal-700 mt-1">
-                    {entry.phonetic} • <span className="text-zinc-500">{entry.syllables}</span>
+                  <div className="text-sm font-mono text-teal-700 dark:text-teal-300 mt-1">
+                    {entry.phonetic} • <span className="text-zinc-500 dark:text-zinc-400">{entry.syllables}</span>
                   </div>
                 </div>
 
@@ -329,7 +329,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                   <button
                     type="button"
                     onClick={() => speakForLanguage(entry.word, entry.language)}
-                    className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs text-teal-800 font-semibold flex items-center gap-1.5 hover:bg-teal-50"
+                    className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-xs text-teal-800 dark:text-teal-200 font-semibold flex items-center gap-1.5 hover:bg-teal-50 dark:hover:bg-teal-500/15"
                   >
                     <Volume2 className="w-4 h-4" /> Hear Audio
                   </button>
@@ -352,26 +352,28 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] p-4 space-y-2">
-                <div className="text-sm sm:text-base text-zinc-900 font-semibold">{entry.definition}</div>
-                <div className="text-xs text-zinc-600 leading-relaxed">{entry.nuance}</div>
+              <div className="rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 p-4 space-y-2">
+                <div className="text-sm sm:text-base text-zinc-900 dark:text-zinc-50 font-semibold">{entry.definition}</div>
+                <div className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">{entry.nuance}</div>
               </div>
 
               <div className="space-y-2.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Context Examples</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  Context Examples
+                </div>
                 {entry.examples.map((ex, i) => (
                   <div
                     key={i}
-                    className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] p-3.5 flex items-start justify-between gap-3"
+                    className="rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 p-3.5 flex items-start justify-between gap-3"
                   >
                     <div>
-                      <div className="text-sm text-zinc-900 font-medium">{ex.target}</div>
-                      <div className="text-xs text-zinc-600 mt-0.5">{ex.translation}</div>
+                      <div className="text-sm text-zinc-900 dark:text-zinc-100 font-medium">{ex.target}</div>
+                      <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">{ex.translation}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => speakForLanguage(ex.target, entry.language)}
-                      className="text-teal-700 hover:text-teal-900 p-1.5 rounded-lg hover:bg-teal-50 shrink-0"
+                      className="text-teal-700 dark:text-teal-300 hover:text-teal-900 dark:hover:text-teal-100 p-1.5 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-500/15 shrink-0"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -384,7 +386,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                   {entry.collocations.map((col, idx) => (
                     <span
                       key={idx}
-                      className="text-xs px-3 py-1 rounded-full bg-stone-100 border border-stone-300 text-zinc-700 font-medium"
+                      className="text-xs px-3 py-1 rounded-full bg-stone-100 dark:bg-slate-800 border border-stone-300 dark:border-slate-700 text-zinc-700 dark:text-zinc-300 font-medium"
                     >
                       {col}
                     </span>
@@ -400,10 +402,10 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
       {subTab === "dojo" && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-zinc-600">
-              Showing <span className="text-zinc-900 font-semibold">{cards.length}</span> flashcards
+            <div className="text-xs text-zinc-600 dark:text-zinc-400">
+              Showing <span className="text-zinc-900 dark:text-zinc-100 font-semibold">{cards.length}</span> flashcards
               {cards.length > 0 && (
-                <span className="ml-2 font-mono font-semibold text-teal-700">
+                <span className="ml-2 font-mono font-semibold text-teal-700 dark:text-teal-300">
                   • Card {activeIdx + 1} / {cards.length}
                 </span>
               )}
@@ -413,7 +415,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                 value={deckLangFilter}
                 onChange={(e) => setDeckLangFilter(e.target.value)}
                 aria-label="Filter deck by language"
-                className="rounded-xl bg-white border border-stone-300 px-3 py-1.5 text-xs text-teal-800 font-medium focus:outline-none focus:border-teal-600"
+                className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-1.5 text-xs text-teal-800 dark:text-teal-300 font-medium focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
               >
                 <option value="all">All Languages</option>
                 <option value={targetLang}>Only {targetLang}</option>
@@ -425,12 +427,12 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                     </option>
                   ))}
               </select>
-              <label className="inline-flex items-center gap-2 text-xs text-zinc-700 font-medium cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={dueOnly}
                   onChange={(e) => setDueOnly(e.target.checked)}
-                  className="accent-teal-700"
+                  className="accent-teal-700 dark:accent-teal-400"
                 />
                 Due only
               </label>
@@ -438,7 +440,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
           </div>
 
           {dojoError && (
-            <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs text-rose-700">
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 px-4 py-2.5 text-xs text-rose-700 dark:text-rose-200">
               {dojoError}
             </div>
           )}
@@ -454,14 +456,14 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                   {/* Front */}
                   <div className="absolute inset-0 backface-hidden glass-panel rounded-3xl p-6 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                      <span className="text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-500/30">
                         {currentCard.language} • {currentCard.part_of_speech || "term"}
                       </span>
                       <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           onClick={() => speakForLanguage(currentCard.word, currentCard.language)}
-                          className="p-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-teal-700 hover:bg-teal-50"
+                          className="p-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-500/15"
                           title="Hear pronunciation"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -477,7 +479,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                               setDojoError(err instanceof Error ? err.message : "Could not delete flashcard");
                             }
                           }}
-                          className="p-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-zinc-500 hover:text-rose-700 hover:border-rose-300"
+                          className="p-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-zinc-500 dark:text-zinc-400 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300"
                           title="Delete card"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -486,24 +488,26 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                     </div>
 
                     <div className="text-center space-y-2 my-4">
-                      <div className="font-display text-3xl sm:text-4xl font-bold text-zinc-900">{currentCard.word}</div>
+                      <div className="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-zinc-50">
+                        {currentCard.word}
+                      </div>
                       {currentCard.phonetic && (
-                        <div className="text-sm font-mono text-teal-700">{currentCard.phonetic}</div>
+                        <div className="text-sm font-mono text-teal-700 dark:text-teal-300">{currentCard.phonetic}</div>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-zinc-500">
+                    <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                       <span>Memory Strength: {currentCard.memory_strength}%</span>
-                      <span className="inline-flex items-center gap-1 text-teal-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 font-medium">
                         <RotateCw className="w-3.5 h-3.5" /> Tap card or press Space
                       </span>
                     </div>
                   </div>
 
                   {/* Back */}
-                  <div className="absolute inset-0 backface-hidden rotate-y-180 glass-panel rounded-3xl p-6 flex flex-col justify-between border-emerald-300 bg-emerald-50/20">
+                  <div className="absolute inset-0 backface-hidden rotate-y-180 glass-panel rounded-3xl p-6 flex flex-col justify-between border-emerald-300 dark:border-emerald-400/35">
                     <div className="flex items-center justify-between">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                         Meaning &amp; Context
                       </div>
                       <button
@@ -512,21 +516,23 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                           e.stopPropagation();
                           speakForLanguage(currentCard.word, currentCard.language);
                         }}
-                        className="p-2 rounded-xl bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                        className="p-2 rounded-xl bg-white dark:bg-[#101621] border border-emerald-300 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15"
                         title="Hear pronunciation"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
                     </div>
                     <div className="space-y-3 my-3">
-                      <div className="text-lg sm:text-xl font-bold text-zinc-900">{currentCard.definition}</div>
+                      <div className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-50">
+                        {currentCard.definition}
+                      </div>
                       {currentCard.examples?.[0] && (
-                        <div className="text-xs text-zinc-700 bg-white rounded-xl p-3 border border-[#E5E0D5]">
+                        <div className="text-xs text-zinc-700 dark:text-zinc-200 bg-[#FAF8F4] dark:bg-[#101621] rounded-xl p-3 border border-[#E5E0D5] dark:border-slate-800">
                           {currentCard.examples[0]}
                         </div>
                       )}
                     </div>
-                    <div className="text-xs text-zinc-500 text-center">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400 text-center">
                       Interval: {currentCard.interval_days}d • Rate your recall below (+10 XP)
                     </div>
                   </div>
@@ -541,11 +547,11 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                       setFlipped(false);
                       setActiveIdx((idx) => (idx - 1 + cards.length) % cards.length);
                     }}
-                    className="px-4 py-2 rounded-xl bg-white border border-stone-300 hover:border-teal-600 text-xs font-medium text-zinc-800 flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-white dark:bg-[#101621] border border-stone-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-400 text-xs font-medium text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5"
                   >
                     <ChevronLeft className="w-4 h-4" /> Prev Card
                   </button>
-                  <span className="text-xs font-mono text-zinc-500">
+                  <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                     {activeIdx + 1} / {cards.length}
                   </span>
                   <button
@@ -554,7 +560,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                       setFlipped(false);
                       setActiveIdx((idx) => (idx + 1) % cards.length);
                     }}
-                    className="px-4 py-2 rounded-xl bg-white border border-stone-300 hover:border-teal-600 text-xs font-medium text-zinc-800 flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-white dark:bg-[#101621] border border-stone-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-400 text-xs font-medium text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5"
                   >
                     Next Card <ChevronRight className="w-4 h-4" />
                   </button>
@@ -563,16 +569,36 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
 
               <div className="grid grid-cols-4 gap-2.5">
                 {[
-                  { id: "again", label: "Again", sub: "10m", cls: "border-rose-200 text-rose-800 hover:bg-rose-50" },
-                  { id: "hard", label: "Hard", sub: "Soon", cls: "border-amber-200 text-amber-800 hover:bg-amber-50" },
-                  { id: "good", label: "Good", sub: "SM-2", cls: "border-teal-200 text-teal-800 hover:bg-teal-50" },
-                  { id: "easy", label: "Easy", sub: "Boost", cls: "border-emerald-200 text-emerald-800 hover:bg-emerald-50" },
+                  {
+                    id: "again",
+                    label: "Again",
+                    sub: "10m",
+                    cls: "border-rose-200 dark:border-rose-400/35 text-rose-800 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/20",
+                  },
+                  {
+                    id: "hard",
+                    label: "Hard",
+                    sub: "Soon",
+                    cls: "border-amber-200 dark:border-amber-400/35 text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-500/20",
+                  },
+                  {
+                    id: "good",
+                    label: "Good",
+                    sub: "SM-2",
+                    cls: "border-teal-200 dark:border-teal-400/35 text-teal-800 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-500/20",
+                  },
+                  {
+                    id: "easy",
+                    label: "Easy",
+                    sub: "Boost",
+                    cls: "border-emerald-200 dark:border-emerald-400/35 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/20",
+                  },
                 ].map((btn) => (
                   <button
                     key={btn.id}
                     type="button"
                     onClick={() => handleReview(btn.id as "again" | "hard" | "good" | "easy")}
-                    className={`rounded-2xl bg-white border py-3 px-2 text-center transition shadow-sm ${btn.cls}`}
+                    className={`rounded-2xl bg-white dark:bg-[#101621] border py-3 px-2 text-center transition shadow-sm ${btn.cls}`}
                   >
                     <div className="text-sm font-bold">{btn.label}</div>
                     <div className="text-[10px] font-mono opacity-75">{btn.sub}</div>
@@ -582,7 +608,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
 
               {cards.length > 1 && (
                 <div className="glass-panel rounded-3xl p-4 space-y-2.5">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Deck Cards ({cards.length})
                   </div>
                   <div className="grid sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
@@ -596,21 +622,21 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                         }}
                         className={`rounded-xl px-3 py-2.5 border text-left transition flex items-center justify-between gap-2 ${
                           idx === activeIdx
-                            ? "bg-teal-50 border-teal-500 text-zinc-900"
-                            : "bg-[#FAF8F4] border-[#E5E0D5] text-zinc-700 hover:border-stone-400"
+                            ? "bg-teal-50 dark:bg-teal-500/15 border-teal-500 text-zinc-900 dark:text-zinc-50"
+                            : "bg-[#FAF8F4] dark:bg-[#101621] border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:border-stone-400 dark:hover:border-slate-600"
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-semibold truncate">{c.word}</div>
-                          <div className="text-[11px] text-zinc-500 truncate">{c.definition}</div>
+                          <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{c.definition}</div>
                         </div>
                         <span
                           className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 font-semibold ${
                             c.mastered
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200"
                               : c.is_due
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-stone-200 text-zinc-700"
+                                ? "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200"
+                                : "bg-stone-200 dark:bg-slate-800 text-zinc-700 dark:text-zinc-300"
                           }`}
                         >
                           {c.mastered ? "Mastered" : c.is_due ? "Due" : `${c.memory_strength}%`}
@@ -623,9 +649,9 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
             </div>
           ) : (
             <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
-              <Sparkles className="w-8 h-8 text-emerald-600 mx-auto" />
-              <div className="font-display text-lg font-bold text-zinc-900">All Caught Up!</div>
-              <p className="text-xs text-zinc-500 max-w-md mx-auto">
+              <Sparkles className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
+              <div className="font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">All Caught Up!</div>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                 No flashcards match your filter right now. Look up new words in Smart Dictionary or scan real-world signs in Snap &amp; Learn!
               </p>
             </div>
@@ -637,12 +663,14 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
       {subTab === "snap" && (
         <div className="space-y-5">
           <div className="glass-panel rounded-3xl p-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700 mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/35 flex items-center justify-center text-indigo-700 dark:text-indigo-300 mx-auto">
               <Camera className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="font-display text-xl font-bold text-zinc-900">Snap &amp; Learn Visual Translator</h2>
-              <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1">
+              <h2 className="font-display text-xl font-bold text-zinc-900 dark:text-zinc-50">
+                Snap &amp; Learn Visual Translator
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto mt-1">
                 Snap or upload a photo of a menu, street sign, book page, or product label to translate and turn phrases into flashcards.
               </p>
             </div>
@@ -662,13 +690,13 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
               <img
                 src={previewUrl}
                 alt="Uploaded scene"
-                className="max-h-56 mx-auto rounded-2xl border border-[#E5E0D5] object-contain"
+                className="max-h-56 mx-auto rounded-2xl border border-[#E5E0D5] dark:border-slate-700 object-contain"
               />
             )}
           </div>
 
           {visionError && (
-            <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
               {visionError}
             </div>
           )}
@@ -676,21 +704,24 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
           {scene && (
             <div className="glass-panel rounded-3xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
+                <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Detected: {scene.detected_language}
                 </div>
               </div>
-              <div className="text-sm text-zinc-800">{scene.scene_summary}</div>
+              <div className="text-sm text-zinc-800 dark:text-zinc-200">{scene.scene_summary}</div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {scene.items.map((item, idx) => (
-                  <div key={idx} className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] p-4 space-y-2">
+                  <div
+                    key={idx}
+                    className="rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 p-4 space-y-2"
+                  >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="font-semibold text-zinc-900 text-sm">{item.original}</div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm">{item.original}</div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => speakForLanguage(item.original, scene.detected_language || targetLang)}
-                          className="text-teal-700 hover:text-teal-900 p-1 rounded-lg bg-teal-50"
+                          className="text-teal-700 dark:text-teal-300 hover:text-teal-900 dark:hover:text-teal-100 p-1 rounded-lg bg-teal-50 dark:bg-teal-500/15"
                           title="Hear pronunciation"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -707,21 +738,21 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                               examples: [item.usage_tip],
                             })
                           }
-                          className="text-emerald-700 hover:text-emerald-900 p-1 rounded-lg bg-emerald-50"
+                          className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-emerald-100 p-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15"
                           title="Save to Deck"
                         >
                           {savedWords[item.original] ? <Check className="w-4 h-4" /> : <BookmarkPlus className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>
-                    <div className="text-xs font-mono text-teal-700">{item.phonetic}</div>
-                    <div className="text-xs text-zinc-700 font-medium">{item.translation}</div>
-                    <div className="text-[11px] text-zinc-500">{item.usage_tip}</div>
+                    <div className="text-xs font-mono text-teal-700 dark:text-teal-300">{item.phonetic}</div>
+                    <div className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">{item.translation}</div>
+                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.usage_tip}</div>
                   </div>
                 ))}
               </div>
               {scene.cultural_note && (
-                <div className="text-xs text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                <div className="text-xs text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 rounded-xl p-3">
                   <span className="font-semibold">Cultural Context:</span> {scene.cultural_note}
                 </div>
               )}

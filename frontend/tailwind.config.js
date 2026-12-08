@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
@@ -9,18 +10,15 @@ export default {
         mono: ['"JetBrains Mono"', "monospace"],
       },
       colors: {
-        obsidian: "#F7F5F0",
+        obsidian: "#0B0F16",
         paper: "#F7F5F0",
-        cardbg: "rgba(255, 255, 255, 0.96)",
-        cyanpulse: "#0F766E",
+        cyanpulse: "#14B8A6",
         cobaltglow: "#0369A1",
         violetcore: "#4338CA",
-        mintspark: "#059669",
+        mintspark: "#10B981",
       },
       boxShadow: {
-        neon: "0 4px 16px rgba(15, 118, 110, 0.14)",
-        violet: "0 4px 16px rgba(67, 56, 202, 0.14)",
-        card: "0 2px 12px rgba(24, 24, 27, 0.05)",
+        card: "0 2px 12px rgba(0, 0, 0, 0.14)",
       },
     },
   },

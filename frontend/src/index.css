@@ -6,32 +6,54 @@
   :root {
     --sat: env(safe-area-inset-top, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
+    --bg-canvas: #f7f5f0;
+    --bg-surface: rgba(255, 255, 255, 0.96);
+    --border-surface: #e5e0d5;
+    --shadow-surface: 0 2px 12px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.03);
+    --shadow-hover: 0 10px 26px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(15, 118, 110, 0.08);
+    --text-primary: #18181b;
+    --scrollbar-thumb: rgba(24, 24, 27, 0.16);
+  }
+
+  html.dark {
+    --bg-canvas: #0b0f16;
+    --bg-surface: rgba(19, 26, 37, 0.94);
+    --border-surface: rgba(148, 163, 184, 0.15);
+    --shadow-surface: 0 8px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(20, 184, 166, 0.25);
+    --text-primary: #f4f4f5;
+    --scrollbar-thumb: rgba(148, 163, 184, 0.22);
   }
 
   html,
   body {
-    background-color: #f7f5f0;
-    color: #18181b;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     overscroll-behavior-y: contain;
   }
 }
 
 .aurora-bg {
-  background-color: #f7f5f0;
+  background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(circle at 10% 10%, rgba(15, 118, 110, 0.055) 0%, transparent 45%),
-    radial-gradient(circle at 92% 18%, rgba(217, 119, 6, 0.045) 0%, transparent 42%),
-    radial-gradient(circle at 50% 95%, rgba(15, 118, 110, 0.04) 0%, transparent 45%);
+    radial-gradient(circle at 12% 10%, rgba(15, 118, 110, 0.055) 0%, transparent 45%),
+    radial-gradient(circle at 90% 18%, rgba(217, 119, 6, 0.045) 0%, transparent 42%);
   background-attachment: fixed;
 }
 
+html.dark .aurora-bg {
+  background-color: #0b0f16;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(20, 184, 166, 0.09) 0%, transparent 44%),
+    radial-gradient(circle at 86% 20%, rgba(245, 158, 11, 0.055) 0%, transparent 42%),
+    radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.05) 0%, transparent 45%);
+}
+
 .glass-panel {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #e5e0d5;
-  box-shadow:
-    0 2px 12px rgba(24, 24, 27, 0.04),
-    0 1px 2px rgba(24, 24, 27, 0.03);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-surface);
+  box-shadow: var(--shadow-surface);
 }
 
 .glass-panel-hover {
@@ -40,14 +62,18 @@
 
 .glass-panel-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(15, 118, 110, 0.35);
-  box-shadow:
-    0 10px 26px rgba(24, 24, 27, 0.07),
-    0 2px 6px rgba(15, 118, 110, 0.06);
+  border-color: rgba(20, 184, 166, 0.4);
+  box-shadow: var(--shadow-hover);
 }
 
 .gradient-text {
   background: linear-gradient(120deg, #0f766e 0%, #115e59 55%, #0369a1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.dark .gradient-text {
+  background: linear-gradient(120deg, #2dd4bf 0%, #38bdf8 58%, #fbbf24 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -63,7 +89,7 @@
 .btn-primary:hover:not(:disabled) {
   background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.32);
 }
 
 .btn-primary:disabled {
@@ -97,7 +123,6 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -108,10 +133,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(24, 24, 27, 0.16);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 118, 110, 0.38);
+  background: rgba(20, 184, 166, 0.45);
 }

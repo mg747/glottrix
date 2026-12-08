@@ -1285,14 +1285,14 @@ def legal_terms() -> dict[str, Any]:
 def privacy_html() -> str:
     data = legal_privacy()
     blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in data["sections"])
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Privacy Policy</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#F7F5F0;color:#18181B;line-height:1.65}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}</style></head><body><h1>Native Cadence Privacy Policy</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Privacy Policy</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0B0F16;color:#F4F4F5;line-height:1.65}}h1,h2{{color:#2DD4BF}}p{{color:#CBD5E1}}@media(prefers-color-scheme:light){{body{{background:#F7F5F0;color:#18181B}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}}}</style></head><body><h1>Native Cadence Privacy Policy</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
 
 
 @app.get("/terms", response_class=HTMLResponse)
 def terms_html() -> str:
     data = legal_terms()
     blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in data["sections"])
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Terms of Service</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#F7F5F0;color:#18181B;line-height:1.65}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}</style></head><body><h1>Native Cadence Terms of Service</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Terms of Service</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0B0F16;color:#F4F4F5;line-height:1.65}}h1,h2{{color:#2DD4BF}}p{{color:#CBD5E1}}@media(prefers-color-scheme:light){{body{{background:#F7F5F0;color:#18181B}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}}}</style></head><body><h1>Native Cadence Terms of Service</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
 
 
 @app.get("/favicon.ico", include_in_schema=False)

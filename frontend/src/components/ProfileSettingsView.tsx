@@ -10,13 +10,19 @@ import {
   Shield,
   UserPlus,
   History,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { api, setStoredToken } from "../api";
 import type { AppMeta, UserProfile } from "../types";
+import type { ThemeMode } from "../theme";
+import { Avatar } from "./Avatar";
 
 interface Props {
   user: UserProfile;
   meta: AppMeta;
+  theme: ThemeMode;
+  onChangeTheme: (theme: ThemeMode) => void;
   onUserUpdate: (u: UserProfile) => void;
   onLogout: () => void;
   onOpenLegal: (kind: "privacy" | "terms") => void;
@@ -25,6 +31,8 @@ interface Props {
 export const ProfileSettingsView: React.FC<Props> = ({
   user,
   meta,
+  theme,
+  onChangeTheme,
   onUserUpdate,
   onLogout,
   onOpenLegal,
@@ -146,31 +154,31 @@ export const ProfileSettingsView: React.FC<Props> = ({
       {/* Top Identity & Stats Card */}
       <div className="glass-panel rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <img
-            src={`https://api.dicebear.com/9.x/personas/svg?seed=${encodeURIComponent(user.avatar_seed)}`}
+          <Avatar
+            seed={user.avatar_seed}
             alt={user.username}
-            className="w-16 h-16 rounded-2xl bg-[#FAF8F4] border-2 border-teal-600/35 shadow-sm"
+            className="w-16 h-16 rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border-2 border-teal-600/35 dark:border-teal-400/40 shadow-sm text-xl"
           />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-bold text-zinc-900">{user.username}</h1>
+              <h1 className="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-50">{user.username}</h1>
               <span
                 className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                   user.tier === "pro"
-                    ? "bg-amber-50 border-amber-300 text-amber-800"
-                    : "bg-teal-50 border-teal-200 text-teal-800"
+                    ? "bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/40 text-amber-800 dark:text-amber-200"
+                    : "bg-teal-50 dark:bg-teal-500/15 border-teal-200 dark:border-teal-500/35 text-teal-800 dark:text-teal-200"
                 }`}
               >
                 {user.tier === "pro" ? "NATIVE CADENCE PRO" : "FREE PLAN"}
               </span>
             </div>
-            <div className="text-xs text-zinc-500 mt-0.5">{user.email}</div>
-            <div className="flex items-center gap-4 mt-2 text-xs font-mono text-zinc-700">
-              <span className="flex items-center gap-1 text-amber-700 font-semibold">
-                <Flame className="w-3.5 h-3.5 text-amber-600" /> {user.streak_days}d streak
+            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{user.email}</div>
+            <div className="flex items-center gap-4 mt-2 text-xs font-mono text-zinc-700 dark:text-zinc-300">
+              <span className="flex items-center gap-1 text-amber-700 dark:text-amber-300 font-semibold">
+                <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> {user.streak_days}d streak
               </span>
-              <span className="flex items-center gap-1 text-teal-700 font-semibold">
-                <Zap className="w-3.5 h-3.5 text-teal-600" /> {user.xp} XP
+              <span className="flex items-center gap-1 text-teal-700 dark:text-teal-300 font-semibold">
+                <Zap className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" /> {user.xp} XP
               </span>
               <span>{user.stats.turns_practiced} turns</span>
             </div>
@@ -180,7 +188,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
         <button
           type="button"
           onClick={onLogout}
-          className="px-4 py-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs font-semibold text-zinc-700 hover:border-teal-600 hover:text-zinc-900 flex items-center gap-2 w-fit"
+          className="px-4 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-teal-600 dark:hover:border-teal-400 flex items-center gap-2 w-fit"
         >
           <LogOut className="w-4 h-4" /> Sign Out
         </button>
@@ -188,15 +196,15 @@ export const ProfileSettingsView: React.FC<Props> = ({
 
       {/* Convert Guest Account */}
       {user.is_guest && (
-        <form onSubmit={handleUpgradeGuest} className="glass-panel rounded-3xl p-6 border-teal-200 bg-teal-50/35 space-y-4">
-          <div className="flex items-center gap-2 text-teal-800 font-display font-bold">
+        <form onSubmit={handleUpgradeGuest} className="glass-panel rounded-3xl p-6 border-teal-200 dark:border-teal-500/35 space-y-4">
+          <div className="flex items-center gap-2 text-teal-800 dark:text-teal-300 font-display font-bold">
             <UserPlus className="w-5 h-5" /> Save Your Progress Permanently
           </div>
-          <p className="text-xs text-zinc-600">
+          <p className="text-xs text-zinc-600 dark:text-zinc-300">
             You are currently in Guest Mode. Add an email &amp; password to keep your {user.xp} XP, streaks, and
             flashcard deck across web &amp; mobile devices.
           </p>
-          {upError && <div className="text-xs text-rose-700 font-medium">{upError}</div>}
+          {upError && <div className="text-xs text-rose-700 dark:text-rose-300 font-medium">{upError}</div>}
           <div className="grid sm:grid-cols-3 gap-3">
             <input
               type="text"
@@ -204,7 +212,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
               value={upName}
               onChange={(e) => setUpName(e.target.value)}
               placeholder="Display Name"
-              className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+              className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
             />
             <input
               type="email"
@@ -212,7 +220,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
               value={upEmail}
               onChange={(e) => setUpEmail(e.target.value)}
               placeholder="Email"
-              className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+              className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
             />
             <input
               type="password"
@@ -221,7 +229,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
               value={upPass}
               onChange={(e) => setUpPass(e.target.value)}
               placeholder="Password (6+ chars)"
-              className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+              className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
             />
           </div>
           <button type="submit" className="btn-primary px-5 py-2.5 rounded-xl text-xs">
@@ -231,31 +239,63 @@ export const ProfileSettingsView: React.FC<Props> = ({
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* Learning Preferences */}
+        {/* Learning Preferences & Appearance */}
         <form onSubmit={handleSaveProfile} className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold text-zinc-900">Learning Preferences</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">
+              Learning Preferences
+            </h2>
+            <div
+              className="inline-flex rounded-xl bg-[#F4F1EA] dark:bg-[#0D131D] border border-[#E5E0D5] dark:border-slate-800 p-1 text-xs"
+              role="group"
+              aria-label="Theme preference"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeTheme("dark")}
+                className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition ${
+                  theme === "dark"
+                    ? "bg-[#192334] text-teal-300 border border-slate-700 shadow-sm"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" /> Dark
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeTheme("light")}
+                className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition ${
+                  theme === "light"
+                    ? "bg-white text-teal-800 border border-[#E5E0D5] shadow-sm"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" /> Light
+              </button>
+            </div>
+          </div>
 
           <div className="space-y-3">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                 Display Name
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-teal-600"
+                className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                   Native Language
                 </label>
                 <select
                   value={nativeLang}
                   onChange={(e) => setNativeLang(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
                 >
                   {meta.language_names.map((l) => (
                     <option key={l} value={l}>
@@ -265,13 +305,13 @@ export const ProfileSettingsView: React.FC<Props> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                   Target Language
                 </label>
                 <select
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm font-medium text-teal-800 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-teal-800 dark:text-teal-300 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
                 >
                   {meta.language_names.map((l) => (
                     <option key={l} value={l}>
@@ -283,13 +323,13 @@ export const ProfileSettingsView: React.FC<Props> = ({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                   CEFR Level
                 </label>
                 <select
                   value={cefrLevel}
                   onChange={(e) => setCefrLevel(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
                 >
                   {meta.cefr_levels.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -299,7 +339,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
                   Daily Goal ({dailyGoal} XP)
                 </label>
                 <input
@@ -309,13 +349,13 @@ export const ProfileSettingsView: React.FC<Props> = ({
                   step={20}
                   value={dailyGoal}
                   onChange={(e) => setDailyGoal(Number(e.target.value))}
-                  className="w-full accent-teal-700 mt-2"
+                  className="w-full accent-teal-700 dark:accent-teal-400 mt-2"
                 />
               </div>
             </div>
           </div>
 
-          {profileMsg && <div className="text-xs text-emerald-700 font-medium">{profileMsg}</div>}
+          {profileMsg && <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{profileMsg}</div>}
           <button type="submit" disabled={saving} className="btn-primary px-5 py-2.5 rounded-xl text-xs">
             {saving ? "Saving..." : "Save Changes"}
           </button>
@@ -323,23 +363,23 @@ export const ProfileSettingsView: React.FC<Props> = ({
 
         {/* Native Cadence Pro & Recent Activity */}
         <div className="space-y-6">
-          <div className="glass-panel rounded-3xl p-6 space-y-4 border-amber-200 bg-amber-50/25">
+          <div className="glass-panel rounded-3xl p-6 space-y-4 border-amber-200 dark:border-amber-400/25">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900">
-                <Crown className="w-5 h-5 text-amber-600" />
+              <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
+                <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 Native Cadence Pro
               </div>
               {user.tier === "pro" && (
-                <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
+                <span className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
                   <CheckCircle2 className="w-4 h-4" /> Active
                 </span>
               )}
             </div>
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
               Unlock unlimited AI voice coaching, natural regional voices across 60+ languages, Snap &amp; Learn scene scans,
               and cloud sync across Web, iOS &amp; Android.
             </p>
-            {billingMsg && <div className="text-xs text-emerald-700 font-medium">{billingMsg}</div>}
+            {billingMsg && <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{billingMsg}</div>}
             {user.tier !== "pro" && (
               <button type="button" onClick={handleUpgradePro} className="btn-primary px-5 py-2.5 rounded-xl text-xs">
                 Upgrade to Native Cadence Pro
@@ -348,20 +388,24 @@ export const ProfileSettingsView: React.FC<Props> = ({
           </div>
 
           <div className="glass-panel rounded-3xl p-6 space-y-3">
-            <div className="flex items-center gap-2 font-display font-bold text-base text-zinc-900">
-              <History className="w-4 h-4 text-teal-700" /> Recent Activity
+            <div className="flex items-center gap-2 font-display font-bold text-base text-zinc-900 dark:text-zinc-50">
+              <History className="w-4 h-4 text-teal-700 dark:text-teal-300" /> Recent Activity
             </div>
             {user.recent_activity.length === 0 ? (
-              <div className="text-xs text-zinc-500">No activity recorded yet. Start a roleplay or quiz!</div>
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                No activity recorded yet. Start a roleplay or quiz!
+              </div>
             ) : (
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {user.recent_activity.map((act, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-xs bg-[#FAF8F4] border border-[#E5E0D5] rounded-xl px-3 py-2"
+                    className="flex items-center justify-between text-xs bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 rounded-xl px-3 py-2"
                   >
-                    <span className="text-zinc-800 truncate mr-2">{act.summary}</span>
-                    <span className="font-mono font-semibold text-teal-700 shrink-0">+{act.xp_earned} XP</span>
+                    <span className="text-zinc-800 dark:text-zinc-200 truncate mr-2">{act.summary}</span>
+                    <span className="font-mono font-semibold text-teal-700 dark:text-teal-300 shrink-0">
+                      +{act.xp_earned} XP
+                    </span>
                   </div>
                 ))}
               </div>
@@ -370,11 +414,11 @@ export const ProfileSettingsView: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Support + Legal + App Store Required Account Deletion */}
+      {/* Support + Legal + Account Deletion */}
       <div className="grid lg:grid-cols-2 gap-6">
         <form onSubmit={handleSendContact} className="glass-panel rounded-3xl p-6 space-y-3">
-          <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900">
-            <Mail className="w-4 h-4 text-teal-700" /> Contact &amp; Support
+          <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
+            <Mail className="w-4 h-4 text-teal-700 dark:text-teal-300" /> Contact &amp; Support
           </div>
           <div className="grid grid-cols-2 gap-3">
             <input
@@ -383,7 +427,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
               value={cName}
               onChange={(e) => setCName(e.target.value)}
               placeholder="Your Name"
-              className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+              className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
             />
             <input
               type="email"
@@ -391,7 +435,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
               value={cEmail}
               onChange={(e) => setCEmail(e.target.value)}
               placeholder="Your Email"
-              className="rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+              className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
             />
           </div>
           <input
@@ -399,7 +443,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
             value={cSubject}
             onChange={(e) => setCSubject(e.target.value)}
             placeholder="Subject"
-            className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
           />
           <textarea
             required
@@ -407,9 +451,9 @@ export const ProfileSettingsView: React.FC<Props> = ({
             value={cMsg}
             onChange={(e) => setCMsg(e.target.value)}
             placeholder="How can we help?"
-            className="w-full rounded-xl bg-white border border-stone-300 px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
           />
-          {cStatus && <div className="text-xs text-emerald-700 font-medium">{cStatus}</div>}
+          {cStatus && <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{cStatus}</div>}
           <button type="submit" className="btn-primary px-5 py-2.5 rounded-xl text-xs">
             Send Support Message
           </button>
@@ -417,38 +461,38 @@ export const ProfileSettingsView: React.FC<Props> = ({
 
         <div className="glass-panel rounded-3xl p-6 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900">
-              <Shield className="w-4 h-4 text-indigo-700" /> Privacy, Legal &amp; Data Control
+            <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
+              <Shield className="w-4 h-4 text-indigo-700 dark:text-indigo-300" /> Privacy, Legal &amp; Data Control
             </div>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Native Cadence v{meta.version} • Direct Support: {meta.support_email || "support@nativecadence.com"}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => onOpenLegal("privacy")}
-                className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs font-semibold text-teal-800 hover:border-teal-600"
+                className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-xs font-semibold text-teal-800 dark:text-teal-200 hover:border-teal-600 dark:hover:border-teal-400"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => onOpenLegal("terms")}
-                className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-stone-300 text-xs font-semibold text-teal-800 hover:border-teal-600"
+                className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-xs font-semibold text-teal-800 dark:text-teal-200 hover:border-teal-600 dark:hover:border-teal-400"
               >
                 Terms of Service
               </button>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E5E0D5] space-y-2">
-            <div className="text-xs font-semibold text-rose-700">Danger Zone</div>
-            {deleteError && <div className="text-xs text-rose-700">{deleteError}</div>}
+          <div className="pt-4 border-t border-[#E5E0D5] dark:border-slate-800 space-y-2">
+            <div className="text-xs font-semibold text-rose-700 dark:text-rose-300">Danger Zone</div>
+            {deleteError && <div className="text-xs text-rose-700 dark:text-rose-300">{deleteError}</div>}
             {!confirmDelete ? (
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100 flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/30 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-500/20 flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Delete Account &amp; All Data
               </button>
@@ -465,7 +509,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="px-3 py-2 rounded-xl bg-stone-200 text-xs font-medium text-zinc-700"
+                  className="px-3 py-2 rounded-xl bg-stone-200 dark:bg-slate-800 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                 >
                   Cancel
                 </button>

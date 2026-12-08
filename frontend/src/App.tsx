@@ -1,5 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Home, Mic, Globe2, Layers, User, Flame, Zap, Download, WifiOff, RefreshCw, Sparkles, X } from "lucide-react";
+import {
+  Home,
+  Mic,
+  Globe2,
+  Layers,
+  User,
+  Flame,
+  Zap,
+  Download,
+  WifiOff,
+  RefreshCw,
+  Sparkles,
+  X,
+  Sun,
+  Moon,
+} from "lucide-react";
 import {
   api,
   ApiError,
@@ -11,6 +26,7 @@ import {
   setStoredToken,
 } from "./api";
 import type { AppMeta, UserProfile } from "./types";
+import { applyTheme, getInitialTheme, type ThemeMode } from "./theme";
 import { BrandLogo } from "./components/BrandLogo";
 import { AuthOnboarding } from "./components/AuthOnboarding";
 import { DashboardHub } from "./components/DashboardHub";
@@ -28,6 +44,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [meta, setMeta] = useState<AppMeta | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [booting, setBooting] = useState(true);
@@ -38,6 +55,14 @@ export function App() {
   const [lexiconSubTab, setLexiconSubTab] = useState<LexiconSubTab>("dictionary");
   const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(null);
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
 
   const handleUserUpdate = (nextUser: UserProfile | null) => {
     setUser(nextUser);
@@ -151,7 +176,9 @@ export function App() {
     return (
       <div className="min-h-screen aurora-bg flex flex-col items-center justify-center gap-4">
         <BrandLogo size={54} />
-        <div className="text-xs font-medium tracking-wide text-zinc-500 animate-pulse">Loading Native Cadence...</div>
+        <div className="text-xs font-medium tracking-wide text-zinc-500 dark:text-zinc-400 animate-pulse">
+          Loading Native Cadence...
+        </div>
       </div>
     );
   }
@@ -161,7 +188,7 @@ export function App() {
       <div className="min-h-screen aurora-bg flex items-center justify-center p-6">
         <div className="glass-panel rounded-3xl max-w-md w-full p-6 text-center space-y-4">
           <BrandLogo size={46} />
-          <div className="text-sm text-rose-700">{bootError || "Server unavailable"}</div>
+          <div className="text-sm text-rose-700 dark:text-rose-300">{bootError || "Server unavailable"}</div>
           <button type="button" onClick={() => window.location.reload()} className="btn-primary px-5 py-2.5 rounded-xl text-xs">
             Retry Connection
           </button>
@@ -183,13 +210,15 @@ export function App() {
       {!user ? (
         <AuthOnboarding
           meta={meta}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onAuthenticated={(u) => handleUserUpdate(u)}
           onOpenLegal={(kind) => setLegalModal(kind)}
         />
       ) : (
         <div className="min-h-screen aurora-bg flex flex-col md:flex-row">
           {/* Desktop Sidebar */}
-          <aside className="hidden md:flex flex-col justify-between w-64 shrink-0 border-r border-[#E5E0D5] bg-white/95 backdrop-blur-md p-5 sticky top-0 h-screen">
+          <aside className="hidden md:flex flex-col justify-between w-64 shrink-0 border-r border-[#E5E0D5] dark:border-slate-800/90 bg-white/95 dark:bg-[#0D121C]/95 backdrop-blur-md p-5 sticky top-0 h-screen">
             <div className="space-y-8">
               <BrandLogo size={40} />
               <nav className="space-y-1.5">
@@ -202,11 +231,13 @@ export function App() {
                       onClick={() => setTab(item.id)}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${
                         active
-                          ? "bg-teal-50 border border-teal-200 text-teal-800 shadow-sm"
-                          : "text-zinc-600 hover:text-zinc-900 hover:bg-stone-100/80 border border-transparent"
+                          ? "bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/35 text-teal-800 dark:text-teal-200 shadow-sm"
+                          : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-stone-100/80 dark:hover:bg-slate-800/60 border border-transparent"
                       }`}
                     >
-                      <item.icon className={`w-4 h-4 ${active ? "text-teal-700" : "text-zinc-500"}`} />
+                      <item.icon
+                        className={`w-4 h-4 ${active ? "text-teal-700 dark:text-teal-300" : "text-zinc-500 dark:text-zinc-400"}`}
+                      />
                       {item.label}
                     </button>
                   );
@@ -215,6 +246,25 @@ export function App() {
             </div>
 
             <div className="space-y-3">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                className="w-full rounded-2xl bg-[#FAF8F4] dark:bg-[#131A26] border border-[#E5E0D5] dark:border-slate-800 px-3.5 py-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-teal-500/50 flex items-center justify-between transition"
+              >
+                <span className="flex items-center gap-2">
+                  {theme === "dark" ? (
+                    <Moon className="w-4 h-4 text-teal-400" />
+                  ) : (
+                    <Sun className="w-4 h-4 text-amber-600" />
+                  )}
+                  {theme === "dark" ? "Dark Mode" : "Light Mode"}
+                </span>
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-stone-200/80 dark:bg-slate-800 text-zinc-600 dark:text-zinc-300">
+                  Switch
+                </span>
+              </button>
+
               {installEvent && (
                 <button
                   type="button"
@@ -222,22 +272,23 @@ export function App() {
                     await installEvent.prompt();
                     setInstallEvent(null);
                   }}
-                  className="w-full rounded-2xl bg-teal-50 border border-teal-200 px-4 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-100/70 flex items-center justify-center gap-2 transition"
+                  className="w-full rounded-2xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/35 px-4 py-2.5 text-xs font-semibold text-teal-800 dark:text-teal-200 hover:bg-teal-100/70 dark:hover:bg-teal-500/25 flex items-center justify-center gap-2 transition"
                 >
                   <Download className="w-4 h-4" /> Install App
                 </button>
               )}
-              <div className="rounded-2xl bg-[#FAF8F4] border border-[#E5E0D5] p-3.5 space-y-2">
+
+              <div className="rounded-2xl bg-[#FAF8F4] dark:bg-[#131A26] border border-[#E5E0D5] dark:border-slate-800 p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-zinc-700 font-medium">{user.target_lang}</span>
-                  <span className="font-mono font-semibold text-teal-700">{user.cefr_level}</span>
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium">{user.target_lang}</span>
+                  <span className="font-mono font-semibold text-teal-700 dark:text-teal-300">{user.cefr_level}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-amber-700 flex items-center gap-1">
-                    <Flame className="w-3.5 h-3.5 text-amber-600" /> {user.streak_days}d
+                  <span className="text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                    <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> {user.streak_days}d
                   </span>
-                  <span className="text-teal-700 flex items-center gap-1">
-                    <Zap className="w-3.5 h-3.5 text-teal-600" /> {user.xp} XP
+                  <span className="text-teal-700 dark:text-teal-300 flex items-center gap-1">
+                    <Zap className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" /> {user.xp} XP
                   </span>
                 </div>
               </div>
@@ -247,29 +298,37 @@ export function App() {
           {/* Main Workspace */}
           <div className="flex-1 flex flex-col min-w-0">
             {/* Mobile Top Header */}
-            <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E0D5] px-4 py-2.5 safe-top flex items-center justify-between">
+            <header className="md:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#0D121C]/95 backdrop-blur-md border-b border-[#E5E0D5] dark:border-slate-800/90 px-4 py-2.5 safe-top flex items-center justify-between">
               <BrandLogo size={32} />
-              <div className="flex items-center gap-2.5 text-xs font-mono">
-                <span className="flex items-center gap-1 text-amber-700 font-semibold">
-                  <Flame className="w-3.5 h-3.5 text-amber-600" /> {user.streak_days}
+              <div className="flex items-center gap-2 text-xs font-mono">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                  className="p-1.5 rounded-full bg-[#FAF8F4] dark:bg-[#131A26] border border-[#E5E0D5] dark:border-slate-700 text-zinc-700 dark:text-zinc-200"
+                >
+                  {theme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-teal-700" />}
+                </button>
+                <span className="flex items-center gap-1 text-amber-700 dark:text-amber-300 font-semibold">
+                  <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> {user.streak_days}
                 </span>
-                <span className="flex items-center gap-1 text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full font-semibold">
-                  <Zap className="w-3 h-3 text-teal-600" /> {user.xp}
+                <span className="flex items-center gap-1 text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/35 px-2.5 py-1 rounded-full font-semibold">
+                  <Zap className="w-3 h-3 text-teal-600 dark:text-teal-400" /> {user.xp}
                 </span>
               </div>
             </header>
 
             <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-8">
               {offlineMode && (
-                <div className="mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-900">
+                <div className="mb-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
                   <span className="flex items-center gap-2">
-                    <WifiOff className="w-4 h-4 text-amber-700 shrink-0" />
+                    <WifiOff className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
                     Offline Mode — Saved Survival Phrasebook &amp; Browser Audio Ready.
                   </span>
                   <button
                     type="button"
                     onClick={() => window.location.reload()}
-                    className="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold flex items-center gap-1 shrink-0"
+                    className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 text-amber-900 dark:text-amber-100 font-semibold flex items-center gap-1 shrink-0"
                   >
                     <RefreshCw className="w-3 h-3" /> Reconnect
                   </button>
@@ -279,10 +338,10 @@ export function App() {
                 <div
                   className={`mb-4 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs border ${
                     banner.kind === "success"
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                      ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/35 text-emerald-900 dark:text-emerald-200"
                       : banner.kind === "warn"
-                        ? "bg-amber-50 border-amber-200 text-amber-900"
-                        : "bg-teal-50 border-teal-200 text-teal-900"
+                        ? "bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-400/35 text-amber-900 dark:text-amber-200"
+                        : "bg-teal-50 dark:bg-teal-500/15 border-teal-200 dark:border-teal-400/35 text-teal-900 dark:text-teal-200"
                   }`}
                 >
                   <span className="flex items-center gap-2">
@@ -292,7 +351,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => setBanner(null)}
-                    className="p-1 rounded-lg hover:bg-black/5"
+                    className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
                     aria-label="Dismiss notice"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -316,6 +375,8 @@ export function App() {
                 <ProfileSettingsView
                   user={user}
                   meta={meta}
+                  theme={theme}
+                  onChangeTheme={setTheme}
                   onUserUpdate={handleUserUpdate}
                   onLogout={handleLogout}
                   onOpenLegal={(kind) => setLegalModal(kind)}
@@ -324,7 +385,7 @@ export function App() {
             </main>
 
             {/* Mobile Bottom Navigation Dock */}
-            <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E5E0D5] px-2 pt-1.5 safe-bottom flex items-center justify-around">
+            <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0D121C]/95 backdrop-blur-md border-t border-[#E5E0D5] dark:border-slate-800/90 px-2 pt-1.5 safe-bottom flex items-center justify-around">
               {navItems.map((item) => {
                 const active = tab === item.id;
                 return (
@@ -333,10 +394,10 @@ export function App() {
                     type="button"
                     onClick={() => setTab(item.id)}
                     className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition ${
-                      active ? "text-teal-700" : "text-zinc-500 hover:text-zinc-800"
+                      active ? "text-teal-700 dark:text-teal-300" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
                     }`}
                   >
-                    <item.icon className={`w-5 h-5 ${active ? "text-teal-700" : ""}`} />
+                    <item.icon className={`w-5 h-5 ${active ? "text-teal-700 dark:text-teal-300" : ""}`} />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -348,47 +409,47 @@ export function App() {
 
       {/* Legal Modal (Privacy & Terms) */}
       {legalModal && (
-        <div className="fixed inset-0 z-50 bg-zinc-950/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-zinc-950/55 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-bold text-lg text-zinc-900">
+              <h2 className="font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
                 {legalModal === "privacy" ? "Native Cadence Privacy Policy" : "Native Cadence Terms of Service"}
               </h2>
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="text-xs px-3 py-1.5 rounded-lg bg-stone-100 text-zinc-700 hover:bg-stone-200 font-medium"
+                className="text-xs px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-slate-800 text-zinc-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-slate-700 font-medium"
               >
                 Close
               </button>
             </div>
             {legalModal === "privacy" ? (
-              <div className="space-y-3 text-xs text-zinc-600 leading-relaxed">
+              <div className="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 <p>
-                  <strong className="text-zinc-900">Data Collected:</strong> Account email, display name, language
+                  <strong className="text-zinc-900 dark:text-teal-300">Data Collected:</strong> Account email, display name, language
                   preferences, flashcards, and practice transcripts you choose to create.
                 </p>
                 <p>
-                  <strong className="text-zinc-900">Audio &amp; Vision:</strong> Voice recordings and Snap &amp; Learn images
+                  <strong className="text-zinc-900 dark:text-teal-300">Audio &amp; Vision:</strong> Voice recordings and Snap &amp; Learn images
                   are encrypted over TLS and processed strictly for pronunciation coaching and visual translation.
                 </p>
                 <p>
-                  <strong className="text-zinc-900">Account Deletion:</strong> You can permanently delete your account
+                  <strong className="text-zinc-900 dark:text-teal-300">Account Deletion:</strong> You can permanently delete your account
                   and all associated records anytime via Profile → Delete Account &amp; All Data.
                 </p>
               </div>
             ) : (
-              <div className="space-y-3 text-xs text-zinc-600 leading-relaxed">
+              <div className="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 <p>
-                  <strong className="text-zinc-900">Service Scope:</strong> Native Cadence delivers AI-powered language
+                  <strong className="text-zinc-900 dark:text-teal-300">Service Scope:</strong> Native Cadence delivers AI-powered language
                   coaching, pronunciation feedback, and SM-2 spaced-repetition flashcards for personal educational use.
                 </p>
                 <p>
-                  <strong className="text-zinc-900">AI Cultural Partners:</strong> Arena conversation partners are
+                  <strong className="text-zinc-900 dark:text-teal-300">AI Cultural Partners:</strong> Arena conversation partners are
                   AI-simulated personas designed for safe, moderated 24/7 practice.
                 </p>
                 <p>
-                  <strong className="text-zinc-900">Subscriptions:</strong> Pro plans renew automatically via Stripe,
+                  <strong className="text-zinc-900 dark:text-teal-300">Subscriptions:</strong> Pro plans renew automatically via Stripe,
                   Apple App Store, or Google Play until canceled prior to renewal.
                 </p>
               </div>

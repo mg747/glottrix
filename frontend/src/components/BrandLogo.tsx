@@ -1,36 +1,61 @@
-import React from "react";
+import React, { useId } from "react";
 
 export const BrandLogo: React.FC<{ size?: number; showWordmark?: boolean }> = ({
   size = 40,
   showWordmark = true,
 }) => {
+  const uid = useId().replace(/:/g, "");
+  const gradId = `ncGoldArc-${uid}`;
   return (
     <div className="inline-flex items-center gap-3 select-none">
+      {/* Unique "Cadence Ribbon & Dual Voice Arcs" Emblem */}
       <div
-        className="relative flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#134E4A] border border-teal-900/15 shadow-sm overflow-hidden"
+        className="relative flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F292E] via-[#11353B] to-[#0B1721] border border-teal-400/25 shadow-md overflow-hidden"
         style={{ width: size, height: size }}
       >
-        <svg viewBox="0 0 100 100" className="w-[78%] h-[78%]" aria-hidden="true">
-          {/* Clean conversational speech mark with warm cadence bars */}
+        <svg viewBox="0 0 100 100" className="w-[82%] h-[82%]" aria-hidden="true">
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#F59E0B" />
+              <stop offset="55%" stopColor="#FDE68A" />
+              <stop offset="100%" stopColor="#2DD4BF" />
+            </linearGradient>
+          </defs>
+          {/* Left acoustic speaker crescent */}
           <path
-            d="M 50 18 C 29 18 14 31.5 14 49 C 14 57.5 17.8 65.2 24 70.8 L 20 83 L 35.5 76.2 C 40 77.7 44.9 78.5 50 78.5 C 71 78.5 86 65 86 49 C 86 31.5 71 18 50 18 Z"
-            fill="rgba(255,255,255,0.14)"
-            stroke="#FAF8F4"
-            strokeWidth="5.5"
+            d="M 21 29 C 11.5 41 11.5 59 21 71"
+            fill="none"
+            stroke="#F8FAFC"
+            strokeWidth="6.4"
+            strokeLinecap="round"
+          />
+          {/* Rising golden cadence ribbon bridging two voices */}
+          <path
+            d="M 31 62 C 36 39 44 39 50 50 C 56 61 64 61 69 38"
+            fill="none"
+            stroke={`url(#${gradId})`}
+            strokeWidth="6.4"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <rect x="33" y="43" width="5.5" height="14" rx="2.75" fill="#FAF8F4" />
-          <rect x="42.5" y="34" width="5.5" height="32" rx="2.75" fill="#FDE68A" />
-          <rect x="52" y="39" width="5.5" height="22" rx="2.75" fill="#FAF8F4" />
-          <rect x="61.5" y="45" width="5.5" height="10" rx="2.75" fill="#FDE68A" />
+          {/* Right responsive crescent */}
+          <path
+            d="M 79 29 C 88.5 41 88.5 59 79 71"
+            fill="none"
+            stroke="#2DD4BF"
+            strokeWidth="6.4"
+            strokeLinecap="round"
+          />
+          {/* Subtle zenith intonation accent dot */}
+          <circle cx="50" cy="21" r="4.2" fill="#FDE68A" />
         </svg>
       </div>
       {showWordmark && (
         <div className="leading-tight">
-          <div className="font-display font-bold tracking-tight text-lg sm:text-xl text-zinc-900">
-            Native <span className="text-teal-700">Cadence</span>
+          <div className="font-display font-bold tracking-tight text-lg sm:text-xl text-zinc-900 dark:text-zinc-50">
+            Native <span className="text-teal-700 dark:text-teal-400">Cadence</span>
           </div>
-          <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+          <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
             Language &amp; Speech Studio
           </div>
         </div>
