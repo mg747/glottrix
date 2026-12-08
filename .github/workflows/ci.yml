@@ -41,7 +41,7 @@ jobs:
       - run: npm run build
 
   android-build:
-    name: Android Capacitor Debug APK
+    name: Android Play AAB & Debug APK
     runs-on: ubuntu-latest
     needs: [backend-test, frontend-build]
     steps:
@@ -57,7 +57,7 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-34 build-tools;34.0.0
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
       - name: Build mobile web bundle & sync Capacitor Android
         working-directory: frontend
         env:
@@ -66,14 +66,49 @@ jobs:
           npm ci
           npm run build
           npx cap sync android
-      - name: Build Android Debug APK
+      - name: Configure Android Release Signing (when Secrets set)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build Android Debug APK & Play Release AAB
         working-directory: frontend/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug bundleRelease --no-daemon
+      - name: Cleanup Temporary Keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
       - name: Upload Android Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: nativecadence-android-debug-apk
           path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Upload Google Play Release Bundle (.aab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: nativecadence-android-play-aab
+          path: frontend/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      - name: Release Build Summary
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            echo "✅ Built SIGNED Google Play App Bundle (`app-release.aab`, targetSdk 36)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ℹ️ Built UNSIGNED release `.aab` (`app-release.aab`, targetSdk 36). Add GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) to output a signed Play upload bundle." >> "$GITHUB_STEP_SUMMARY"
+          fi

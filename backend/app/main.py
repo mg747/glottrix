@@ -1281,18 +1281,61 @@ def legal_terms() -> dict[str, Any]:
     }
 
 
+def _render_legal_html(title: str, subtitle: str, sections: list[dict[str, str]]) -> str:
+    blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in sections)
+    return (
+        f"<!doctype html><html><head><meta charset='utf-8'>"
+        f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>{title}</title>"
+        f"<style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0B0F16;color:#F4F4F5;line-height:1.65}}"
+        f"h1,h2{{color:#2DD4BF}}p{{color:#CBD5E1}}a{{color:#5EEAD4}}"
+        f"@media(prefers-color-scheme:light){{body{{background:#F7F5F0;color:#18181B}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}a{{color:#0F766E}}}}</style>"
+        f"</head><body><h1>{title}</h1><p>{subtitle}</p>{blocks}</body></html>"
+    )
+
+
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy_html() -> str:
     data = legal_privacy()
-    blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in data["sections"])
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Privacy Policy</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0B0F16;color:#F4F4F5;line-height:1.65}}h1,h2{{color:#2DD4BF}}p{{color:#CBD5E1}}@media(prefers-color-scheme:light){{body{{background:#F7F5F0;color:#18181B}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}}}</style></head><body><h1>Native Cadence Privacy Policy</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
+    return _render_legal_html(
+        "Native Cadence Privacy Policy",
+        f"Effective: {data['effective_date']} | Contact: {data['contact']}",
+        data["sections"],
+    )
 
 
 @app.get("/terms", response_class=HTMLResponse)
 def terms_html() -> str:
     data = legal_terms()
-    blocks = "".join(f"<h2>{s['title']}</h2><p>{s['body']}</p>" for s in data["sections"])
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>Native Cadence Terms of Service</title><style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0B0F16;color:#F4F4F5;line-height:1.65}}h1,h2{{color:#2DD4BF}}p{{color:#CBD5E1}}@media(prefers-color-scheme:light){{body{{background:#F7F5F0;color:#18181B}}h1,h2{{color:#0F766E}}p{{color:#3F3F46}}}}</style></head><body><h1>Native Cadence Terms of Service</h1><p>Effective: {data['effective_date']} | Contact: {data['contact']}</p>{blocks}</body></html>"
+    return _render_legal_html(
+        "Native Cadence Terms of Service",
+        f"Effective: {data['effective_date']} | Contact: {data['contact']}",
+        data["sections"],
+    )
+
+
+@app.get("/account-deletion", response_class=HTMLResponse)
+def account_deletion_html() -> str:
+    """Public web instructions for Google Play Data Safety account & data deletion."""
+    sections = [
+        {
+            "title": "Option 1 — Instant In-App Deletion",
+            "body": "Open Native Cadence, go to Profile -> Danger Zone -> Delete Account & All Data. This immediately invokes DELETE /api/auth/account and permanently erases your account profile, target language preferences, voice/chat transcripts, SM-2 flashcard deck, and XP/streak records.",
+        },
+        {
+            "title": "Option 2 — Email Deletion Request",
+            "body": f"If you uninstalled the app or prefer assisted deletion, email {settings.SUPPORT_EMAIL} from your registered email address with subject 'Delete Native Cadence Account'. Verified requests are completed within 7 business days.",
+        },
+        {
+            "title": "Retention & Privacy",
+            "body": "No personal conversation transcripts or voice recordings are sold or retained after account deletion. Only aggregate anonymized telemetry or legally required billing logs (if any) are retained as described in our Privacy Policy (/privacy).",
+        },
+    ]
+    return _render_legal_html(
+        "Native Cadence Account & Data Deletion",
+        f"Developer: Native Cadence | Package: app.nativecadence.mobile | Support: {settings.SUPPORT_EMAIL}",
+        sections,
+    )
 
 
 @app.get("/favicon.ico", include_in_schema=False)

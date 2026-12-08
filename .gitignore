@@ -30,7 +30,12 @@ frontend/android/.gradle/
 frontend/android/build/
 frontend/android/app/build/
 frontend/android/local.properties
+frontend/android/keystore.properties
 frontend/android/app/src/main/assets/public/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
 frontend/ios/App/build/
 frontend/ios/App/Pods/
 frontend/ios/App/App/public/

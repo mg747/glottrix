@@ -301,6 +301,10 @@ def test_contact_phrasebook_and_legal_routes(client: TestClient):
     assert terms.status_code == 200
     assert "Native Cadence Terms of Service" in terms.text
 
+    deletion = client.get("/account-deletion")
+    assert deletion.status_code == 200
+    assert "DELETE /api/auth/account" in deletion.text
+
 
 def test_tts_regional_accent_resolution(client: TestClient):
     guest = client.post(

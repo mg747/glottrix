@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { api, setStoredToken } from "../api";
 import type { AppMeta, UserProfile } from "../types";
 import type { ThemeMode } from "../theme";
@@ -367,23 +368,32 @@ export const ProfileSettingsView: React.FC<Props> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
                 <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                Native Cadence Pro
+                {Capacitor.isNativePlatform() ? "Native Cadence Access" : "Native Cadence Pro"}
               </div>
-              {user.tier === "pro" && (
+              {(user.tier === "pro" || Capacitor.isNativePlatform()) && (
                 <span className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" /> Active
+                  <CheckCircle2 className="w-4 h-4" /> {user.tier === "pro" ? "Pro Active" : "Included Free"}
                 </span>
               )}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              Unlock unlimited AI voice coaching, natural regional voices across 60+ languages, Snap &amp; Learn scene scans,
-              and cloud sync across Web, iOS &amp; Android.
-            </p>
-            {billingMsg && <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{billingMsg}</div>}
-            {user.tier !== "pro" && (
-              <button type="button" onClick={handleUpgradePro} className="btn-primary px-5 py-2.5 rounded-xl text-xs">
-                Upgrade to Native Cadence Pro
-              </button>
+            {Capacitor.isNativePlatform() ? (
+              <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                All 60+ languages, AI Voice Coach roleplays, Cultural Partners, Snap &amp; Learn scans, and SM-2
+                Flashcard Dojo are included free on mobile with cloud sync across your devices.
+              </p>
+            ) : (
+              <>
+                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  Unlock unlimited AI voice coaching, natural regional voices across 60+ languages, Snap &amp; Learn
+                  scene scans, and cloud sync across Web, iOS &amp; Android.
+                </p>
+                {billingMsg && <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{billingMsg}</div>}
+                {user.tier !== "pro" && (
+                  <button type="button" onClick={handleUpgradePro} className="btn-primary px-5 py-2.5 rounded-xl text-xs">
+                    Upgrade to Native Cadence Pro
+                  </button>
+                )}
+              </>
             )}
           </div>
 
