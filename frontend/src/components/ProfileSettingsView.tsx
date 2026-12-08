@@ -421,7 +421,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
               <Shield className="w-4 h-4 text-indigo-700" /> Privacy, Legal &amp; Data Control
             </div>
             <p className="text-xs text-zinc-500">
-              Native Cadence v{meta.version} • Direct Support: {meta.support_email || "support@nativecadence.app"}
+              Native Cadence v{meta.version} • Direct Support: {meta.support_email || "support@nativecadence.com"}
             </p>
             <div className="flex flex-wrap gap-2">
               <button

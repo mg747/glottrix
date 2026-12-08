@@ -7,8 +7,8 @@
 - **Primary Category:** Education
 - **Secondary Category:** Reference
 - **Age Rating:** 4+ (No objectionable content; AI conversations are moderated)
-- **Privacy Policy URL:** `https://glottrix-production.up.railway.app/privacy` (served automatically by the backend at `/privacy`)
-- **Support URL / Marketing URL:** `https://glottrix-production.up.railway.app/` (in-app Contact Support also logs tickets to `/api/contact`)
+- **Privacy Policy URL:** `https://nativecadence.com/privacy` (served automatically by the backend at `/privacy`)
+- **Support URL / Marketing URL:** `https://nativecadence.com/` (in-app Contact Support also logs tickets to `/api/contact`)
 
 ## Promotional Text (170 chars)
 Speak any of 60+ languages from day one! Practice realistic AI voice roleplays with clarity scores, scan real-world menus via Snap & Learn, and retain vocabulary with flashcards.

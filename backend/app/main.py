@@ -345,7 +345,7 @@ def login(req: LoginRequest) -> dict[str, Any]:
 @app.post("/api/auth/guest", dependencies=[Depends(rate_limit_auth)])
 def guest_session(req: GuestRequest) -> dict[str, Any]:
     suffix = secrets.token_hex(4)
-    email = f"guest_{suffix}@guest.nativecadence.app"
+    email = f"guest_{suffix}@guest.nativecadence.com"
     now_iso = datetime.now(timezone.utc).isoformat()
     today = today_utc_str()
     with get_conn() as conn:

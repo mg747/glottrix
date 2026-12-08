@@ -36,8 +36,8 @@ class Settings:
     STRIPE_CANCEL_URL: str = os.environ.get(
         "STRIPE_CANCEL_URL", "http://localhost:5173/?upgrade=cancelled"
     ).strip()
-    APP_URL: str = os.environ.get("APP_URL", "https://nativecadence.app").strip()
-    SUPPORT_EMAIL: str = os.environ.get("SUPPORT_EMAIL", "support@nativecadence.app").strip()
+    APP_URL: str = os.environ.get("APP_URL", "https://nativecadence.com").strip()
+    SUPPORT_EMAIL: str = os.environ.get("SUPPORT_EMAIL", "support@nativecadence.com").strip()
     RATE_LIMIT_ENABLED: bool = os.environ.get("RATE_LIMIT_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
     RATE_LIMIT_AI_PER_MIN: int = int(os.environ.get("RATE_LIMIT_AI_PER_MIN", "30"))
     RATE_LIMIT_TTS_PER_MIN: int = int(os.environ.get("RATE_LIMIT_TTS_PER_MIN", "60"))

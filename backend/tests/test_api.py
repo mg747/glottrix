@@ -82,7 +82,7 @@ def test_register_login_profile_and_delete_account(client: TestClient):
     reg = client.post(
         "/api/auth/register",
         json={
-            "email": "ada@nativecadence.app",
+            "email": "ada@nativecadence.com",
             "username": "AdaPolyglot",
             "password": "password123",
             "native_lang": "English",
@@ -111,10 +111,10 @@ def test_register_login_profile_and_delete_account(client: TestClient):
     assert upd.json()["user"]["cefr_level"] == "B1"
     assert upd.json()["user"]["onboarding_completed"] is True
 
-    login = client.post("/api/auth/login", json={"email": "ada@nativecadence.app", "password": "password123"})
+    login = client.post("/api/auth/login", json={"email": "ada@nativecadence.com", "password": "password123"})
     assert login.status_code == 200
 
-    bad = client.post("/api/auth/login", json={"email": "ada@nativecadence.app", "password": "wrong"})
+    bad = client.post("/api/auth/login", json={"email": "ada@nativecadence.com", "password": "wrong"})
     assert bad.status_code == 401
 
     dele = client.delete("/api/auth/account", headers=headers)
@@ -163,7 +163,7 @@ def test_guest_upgrade_deck_srs_and_billing(client: TestClient):
     up = client.post(
         "/api/auth/upgrade-guest",
         headers=headers,
-        json={"email": "upgraded@nativecadence.app", "username": "KenjiLearner", "password": "secretpassword"},
+        json={"email": "upgraded@nativecadence.com", "username": "KenjiLearner", "password": "secretpassword"},
     )
     assert up.status_code == 200
     assert up.json()["user"]["is_guest"] is False

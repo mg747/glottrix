@@ -18,7 +18,7 @@ Break through textbook paralysis and start speaking from day one with **Native C
 ## Google Play Data Safety Form Guide
 - **Data collected:** Account info (email/username if registered; optional via Guest Mode), user-generated practice messages/audio/images sent over TLS for coaching/translation, app activity (XP/streaks/flashcards).
 - **Is data encrypted in transit?** Yes (HTTPS / TLS).
-- **Do you provide a way for users to request data deletion?** Yes — in-app via **Profile → Delete Account & All Data** (`DELETE /api/auth/account`), plus support contact at `/privacy`.
+- **Do you provide a way for users to request data deletion?** Yes — in-app via **Profile → Delete Account & All Data** (`DELETE /api/auth/account`), plus support contact at `https://nativecadence.com/privacy`.
 - **Is data sold or shared for advertising?** No.
 
 ## Required Android Manifest Permissions (`android/app/src/main/AndroidManifest.xml`)
@@ -32,7 +32,7 @@ Break through textbook paralysis and start speaking from day one with **Native C
 - `store-assets/splash-2732.png` — Splash Screen Master
 
 ## Release Build Steps (Android Studio)
-1. `frontend/.env.production` is configured with `VITE_API_BASE_URL=https://glottrix-production.up.railway.app`.
+1. `frontend/.env.production` is configured with `VITE_API_BASE_URL=https://nativecadence.com`.
 2. Run `cd frontend && npm run cap:sync`.
 3. Open `frontend/android` in Android Studio (`npx cap open android`), or download the CI debug APK from GitHub Actions.
 4. Choose **Build → Generate Signed Bundle / APK → Android App Bundle (.aab)** and upload to Google Play Console.

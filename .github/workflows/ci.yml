@@ -61,7 +61,7 @@ jobs:
       - name: Build mobile web bundle & sync Capacitor Android
         working-directory: frontend
         env:
-          VITE_API_BASE_URL: https://glottrix-production.up.railway.app
+          VITE_API_BASE_URL: https://nativecadence.com
         run: |
           npm ci
           npm run build
