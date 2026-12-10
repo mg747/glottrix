@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture()
 def client(tmp_path: Path):
-    db_file = tmp_path / "test_glottrix.db"
+    db_file = tmp_path / "test_native_cadence.db"
     os.environ["DB_PATH"] = str(db_file)
     os.environ["JWT_SECRET"] = "test-secret-key-for-pytest"
 
@@ -670,3 +670,83 @@ def test_rate_limiting_and_security_headers(client: TestClient):
         settings.RATE_LIMIT_AI_PER_MIN = prev_ai_limit
         settings.RATE_LIMIT_AUTH_PER_MIN = prev_auth_limit
         rate_limiter.clear()
+
+
+def test_translate_shared_quiz_and_gender_voice_alignment(client: TestClient):
+    from app.config import PARTNER_BY_ID, resolve_edge_voice, resolve_partner
+    from app.gemini_service import GeminiService, gemini_service
+
+    # Legacy alias & live French Edge-TTS voice check
+    assert resolve_partner("diego-milan", "Italian")["id"] == "marco-milan"
+    assert PARTNER_BY_ID["camille"]["edge_voice"] == "fr-FR-YvetteNeural"
+    assert resolve_edge_voice("French", "male") == "fr-FR-YvesNeural"
+    assert resolve_edge_voice("French", "Aoede") == "fr-FR-YvetteNeural"
+    assert GeminiService._clean_speech_for_audio("¡Hola **amigo**! ☕🎉 `café`") == "¡Hola amigo! café"
+
+    guest = client.post(
+        "/api/auth/guest",
+        json={"native_lang": "English", "target_lang": "Spanish", "cefr_level": "B1"},
+    )
+    assert guest.status_code == 200
+    headers = {"Authorization": f"Bearer {guest.json()['access_token']}"}
+
+    mock_tr = {
+        "detected_source": "English",
+        "translated_text": "¿Me invitas a un cafecito?",
+        "phonetic": "meh een-VEE-tahs ah oon kah-feh-SEE-toh",
+        "literal_meaning": "Do you treat me to a little coffee?",
+        "cool_alternative": "¿Nos tomamos un tinto?",
+        "when_to_use": "Warm casual invite popular in Latin America.",
+    }
+    with patch("app.main.gemini_service.translate_phrase", return_value=mock_tr):
+        tr = client.post(
+            "/api/translate",
+            headers=headers,
+            json={"text": "Want to grab a coffee?", "source_lang": "English", "target_lang": "Spanish", "tone": "street"},
+        )
+    assert tr.status_code == 200
+    assert tr.json()["translation"]["translated_text"] == "¿Me invitas a un cafecito?"
+    assert tr.json()["user"]["xp"] >= 3
+
+    sample_questions = [
+        {
+            "prompt": "What does '¡Qué chévere!' mean?",
+            "options": ["How cool!", "Where is it?", "Check please", "Good night"],
+            "correct_index": 0,
+            "explanation": "Common enthusiastic phrase in Colombia.",
+            "target_word": "¡Qué chévere!",
+        }
+    ]
+    shared = client.post(
+        "/api/quiz/share",
+        headers=headers,
+        json={
+            "target_lang": "Spanish",
+            "cefr_level": "B1",
+            "topic": "Street Slang",
+            "questions": sample_questions,
+            "score": 1,
+        },
+    )
+    assert shared.status_code == 200
+    share_code = shared.json()["share_code"]
+    assert share_code.startswith("NCQ-")
+    assert f"?quiz={share_code}" in shared.json()["share_url"]
+
+    fetched = client.get(f"/api/quiz/shared/{share_code}")
+    assert fetched.status_code == 200
+    assert fetched.json()["topic"] == "Street Slang"
+    assert len(fetched.json()["questions"]) == 1
+
+    done = client.post(
+        "/api/quiz/complete",
+        headers=headers,
+        json={"target_lang": "Spanish", "score": 1, "total": 1, "share_code": share_code},
+    )
+    assert done.status_code == 200
+
+    fetched_after = client.get(f"/api/quiz/shared/{share_code}")
+    assert fetched_after.json()["plays_count"] >= 2
+
+    # Smoke clean cache attribute access
+    gemini_service._audio_cache.clear()

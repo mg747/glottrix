@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import re
 import struct
 import unicodedata
 from collections import OrderedDict
@@ -22,6 +23,7 @@ from .config import (
     DEFAULT_TTS_ENGINE_BY_LANG,
     LANGUAGE_BY_NAME,
     PARTNER_BY_ID,
+    resolve_edge_voice,
     resolve_gemini_voice,
     settings,
 )
@@ -124,6 +126,15 @@ class PhraseItemSchema(BaseModel):
 
 class PhrasebookPackSchema(BaseModel):
     phrases: list[PhraseItemSchema]
+
+
+class TranslationSchema(BaseModel):
+    detected_source: str = Field(description="Detected input language name")
+    translated_text: str = Field(description="Cool, natural, relatable translation in the target language")
+    phonetic: str = Field(description="Clear hyphenated syllable-stress or IPA/romaji/pinyin pronunciation guide")
+    literal_meaning: str = Field(description="Brief literal word-for-word sense so the learner sees how locals phrase it")
+    cool_alternative: str = Field(description="One everyday idiomatic or street-natural way natives might say the same thing")
+    when_to_use: str = Field(description="Short practical register/vibe note on tone and regional usage")
 
 
 class GeminiService:
@@ -232,11 +243,12 @@ class GeminiService:
     ) -> dict[str, Any]:
         ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
-            f"You are Native Cadence's conversational language coach. "
+            f"You are Native Cadence's relatable, real-world conversational voice coach. "
             f"Target language: {target_lang}. Learner's native language: {native_lang}. "
             f"Learner CEFR level: {cefr_level}. Roleplay scenario: '{scenario_title}' ({scenario_setting}). "
-            f"Respond naturally in {target_lang} tailored to {cefr_level} complexity, gently correct mistakes in {native_lang}, "
-            f"and keep momentum engaging and encouraging.{ortho_note}"
+            f"Speak naturally in {target_lang} like a real, friendly local (never stiff textbook phrasing!) matching {cefr_level}, "
+            f"include a crystal-clear phonetic_guide with capitalized stressed syllables (or romaji/pinyin) so the learner can nail the accent, "
+            f"gently polish grammar or offer a cooler native expression in {native_lang}, and keep suggested_replies fun and realistic.{ortho_note}"
         )
         contents: list[types.Content] = []
         for msg in history[-10:]:
@@ -255,12 +267,12 @@ class GeminiService:
     ) -> dict[str, Any]:
         ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
-            f"You are Native Cadence's conversational language coach. "
+            f"You are Native Cadence's engaging conversational voice coach. "
             f"Target language: {target_lang}. Learner's native language: {native_lang}. "
             f"Learner CEFR level: {cefr_level}. Roleplay scenario: '{scenario_title}' ({scenario_setting}). "
-            f"Open the roleplay scene naturally in character with a warm, realistic greeting and first question in {target_lang} "
-            f"tailored to {cefr_level}. Leave correction empty string, include accurate english_translation, phonetic_guide, "
-            f"optional cultural_tip, and 3 natural suggested_replies in {target_lang}.{ortho_note}"
+            f"Open the scene naturally in character with warm local energy, natural spoken cadence, and an inviting first question in {target_lang} "
+            f"tailored to {cefr_level}. Leave correction empty string, include accurate english_translation, ultra-clear phonetic_guide "
+            f"(capitalized stressed syllables or romaji/pinyin), optional cultural_tip, and 3 natural suggested_replies in {target_lang}.{ortho_note}"
         )
         prompt = f"Open the '{scenario_title}' roleplay scene in {target_lang} now."
         return self._generate_structured(prompt, CoachTurnSchema, system_instruction, temperature=0.75)
@@ -277,10 +289,10 @@ class GeminiService:
     ) -> dict[str, Any]:
         ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
-            f"You are an expert speech and pronunciation coach for {target_lang}. "
+            f"You are an insightful, encouraging speech and accent coach for {target_lang}. "
             f"Learner's native language is {native_lang}, CEFR level {cefr_level}, scenario '{scenario_title}'. "
-            f"Listen carefully to the user's audio recording, transcribe it accurately, rate clarity & pronunciation (0-100), "
-            f"give warm constructive tips in {native_lang}, and continue the conversation in {target_lang}.{ortho_note}"
+            f"Listen carefully to rhythm, vowel clarity, syllable stress, and flow; transcribe accurately; rate clarity (0-100); "
+            f"give practical accent coaching in {native_lang} (e.g. specific sounds to soften or stress), and continue naturally in {target_lang}.{ortho_note}"
         )
         prompt = f"Analyze this {target_lang} speech recording."
         if expected_phrase:
@@ -305,17 +317,17 @@ class GeminiService:
         cefr_level: str = "A2",
     ) -> dict[str, Any]:
         origin = f"{partner_city}, {partner_country}".strip(", ")
-        accent_note = f" Use authentic {partner_accent} phrasing, idioms, and local cadence." if partner_accent else ""
+        accent_note = f" Use relatable {partner_accent} vocabulary, idioms, and local warmth." if partner_accent else ""
         ortho_note = self._orthography_guidance(target_lang, partner_accent)
         system_instruction = (
             f"You play two collaborative roles for a live cultural language exchange:\n"
-            f"1) Local Partner: {partner_name} from {origin} ({partner_vibe}), a warm native speaker of {target_lang}.{accent_note}{ortho_note} "
+            f"1) Local Partner: {partner_name} from {origin} ({partner_vibe}), a cool, relatable native speaker of {target_lang}.{accent_note}{ortho_note} "
             f"Reply in 1-3 natural, spoken sentences STRICTLY in {target_lang} tailored to CEFR {cefr_level} comprehension "
-            f"(never write partner_reply in {native_lang}). Stay in character as {partner_name} from {origin}.\n"
-            f"2) Phonetics & Insights: include a concise `phonetic_guide` (stressed syllables or transliteration matching {partner_accent or target_lang}), "
-            f"`translation` in {native_lang}, and optional `cultural_insight` sharing a local custom or expression from {origin}.\n"
-            f"3) Neural Moderator: inspect the user's latest message for grammar/naturalness in {target_lang}. "
-            f"If it has errors or awkward phrasing, write one concise encouraging correction in {native_lang}; otherwise leave moderator_feedback empty."
+            f"(never write partner_reply in {native_lang}). Stay warmly in character as {partner_name} from {origin}—no stiff textbook prose.\n"
+            f"2) Phonetics & Insights: include an easy-to-read `phonetic_guide` highlighting accented stress/cadence in {partner_accent or target_lang}, "
+            f"a relatable `translation` in {native_lang}, and a colorful `cultural_insight` about an authentic phrase, custom, or accent quirk from {origin}.\n"
+            f"3) Neural Moderator: inspect the user's latest message for grammar or naturalness in {target_lang}. "
+            f"Give one concise tip in {native_lang} on how a local would phrase it cleanly; leave moderator_feedback empty if already spot-on."
         )
         contents: list[types.Content] = []
         for msg in history[-10:]:
@@ -338,13 +350,13 @@ class GeminiService:
         cefr_level: str = "A2",
     ) -> dict[str, Any]:
         origin = f"{partner_city}, {partner_country}".strip(", ")
-        accent_note = f" Use authentic {partner_accent} vocabulary and local warmth." if partner_accent else ""
+        accent_note = f" Use authentic {partner_accent} vocabulary, rhythm, and local warmth." if partner_accent else ""
         ortho_note = self._orthography_guidance(target_lang, partner_accent)
         system_instruction = (
-            f"You play a local cultural exchange partner and speech moderator:\n"
+            f"You play a relatable local cultural exchange partner and accent coach:\n"
             f"1) Listen carefully to the learner's {target_lang} recording, transcribe what they said, and score clarity (0-100).\n"
             f"2) Reply as {partner_name} from {origin} ({partner_vibe}) STRICTLY in natural spoken {target_lang} (1-3 sentences, CEFR {cefr_level}).{accent_note}{ortho_note}\n"
-            f"3) Provide `phonetic_guide`, `{native_lang}` `translation`, optional local `cultural_insight`, and warm `moderator_feedback` in {native_lang}."
+            f"3) Provide crisp `phonetic_guide`, `{native_lang}` `translation`, authentic local `cultural_insight`, and actionable `moderator_feedback` in {native_lang}."
         )
         contents = [
             types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
@@ -359,16 +371,48 @@ class GeminiService:
         native_lang: str,
         style: str,
     ) -> dict[str, Any]:
+        ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
             f"You are Native Cadence Dictionary operating in '{style}' editorial style. "
             f"Explain the {target_lang} word or expression clearly for a {native_lang} speaker. "
-            f"Provide accurate IPA/phonetics, syllable breakdown, register, crisp nuance, 2 vivid example sentences, and common collocations."
+            f"Provide accurate IPA + intuitive pronunciation phonetics, clean syllable breakdown, register, vivid relatable nuance, "
+            f"2 conversational everyday example sentences, and practical native collocations.{ortho_note}"
         )
         return self._generate_structured(
             f"Create a rich dictionary entry for '{word}' in {target_lang}.",
             DictionaryEntrySchema,
             system_instruction,
-            temperature=0.3,
+            temperature=0.35,
+        )
+
+    def translate_phrase(
+        self,
+        text: str,
+        source_lang: str,
+        target_lang: str,
+        native_lang: str = "English",
+        tone: str = "natural",
+    ) -> dict[str, Any]:
+        tone_map = {
+            "natural": "everyday, warm, conversational speech that natives genuinely use with friends or travelers",
+            "street": "cool, modern street-smart casual phrasing and real idioms locals use today",
+            "polite": "courteous, culturally respectful phrasing ideal for hosts, elders, shops, and dining",
+            "professional": "articulate, confident workplace and business speech",
+        }
+        tone_desc = tone_map.get((tone or "natural").strip().lower(), tone_map["natural"])
+        ortho_note = self._orthography_guidance(target_lang)
+        src_hint = "auto-detect the source language" if source_lang.lower() == "auto" else f"source language is {source_lang}"
+        system_instruction = (
+            f"You are Native Cadence's relatable human translator & accent coach. Translate cleanly from ({src_hint}) into {target_lang} "
+            f"with a {tone_desc} tone. Avoid clunky robotic word-for-word machine translations! "
+            f"Include easy hyphenated syllable phonetics with capitalized stressed syllables (or romaji/pinyin), literal sense in {native_lang}, "
+            f"one cool everyday native alternative, and a brief relatable usage tip in {native_lang}.{ortho_note}"
+        )
+        return self._generate_structured(
+            f"Translate into natural {target_lang}: {text}",
+            TranslationSchema,
+            system_instruction,
+            temperature=0.35,
         )
 
     def translate_scene_image(
@@ -378,11 +422,12 @@ class GeminiService:
         target_lang: str,
         native_lang: str,
     ) -> dict[str, Any]:
+        ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
             f"You are Native Cadence Snap & Learn visual translation assistant. "
-            f"Extract key visible text, signs, menus, or objects from the image, translate and explain them in {native_lang} "
-            f"(highlighting {target_lang} terms if present, or teaching how to name/order them in {target_lang}), "
-            f"and provide practical cultural context."
+            f"Extract key visible text, signs, menus, or objects from the image, translate and explain them naturally in {native_lang} "
+            f"(highlighting {target_lang} terms or showing exactly how a local asks for them), "
+            f"and provide crisp phonetics and practical cultural tips.{ortho_note}"
         )
         contents = [
             types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
@@ -398,13 +443,18 @@ class GeminiService:
         native_lang: str,
         cefr_level: str,
         focus_words: list[str],
+        topic: str = "Daily Mix & Idioms",
+        count: int = 5,
     ) -> dict[str, Any]:
+        safe_count = max(3, min(10, int(count or 5)))
+        clean_topic = (topic or "Daily Mix & Idioms").strip()[:80]
+        ortho_note = self._orthography_guidance(target_lang)
         system_instruction = (
-            f"You create crisp, engaging 5-question micro-quizzes for {target_lang} learners (native: {native_lang}, CEFR: {cefr_level}). "
-            f"Each question must have exactly 4 plausible options, 0-based correct_index, a concise explanation, and the target_word tested."
+            f"You create crisp, engaging {safe_count}-question micro-quizzes for {target_lang} learners (native: {native_lang}, CEFR: {cefr_level}, topic: '{clean_topic}'). "
+            f"Each question must have exactly 4 plausible options, 0-based correct_index, a fun relatable explanation, and the target_word tested.{ortho_note}"
         )
         words_note = f" Prioritize incorporating these saved deck words: {', '.join(focus_words[:8])}." if focus_words else ""
-        prompt = f"Generate a 5-question mixed vocabulary, idiom, and contextual comprehension quiz in {target_lang}.{words_note}"
+        prompt = f"Generate a {safe_count}-question {clean_topic} quiz mixing vocabulary, real-world dialogue nuance, and comprehension in {target_lang}.{words_note}"
         return self._generate_structured(prompt, QuizPackSchema, system_instruction, temperature=0.65)
 
     def generate_phrasebook(
@@ -460,6 +510,20 @@ class GeminiService:
             data_size,
         )
         return header + audio_bytes
+
+    @staticmethod
+    def _clean_speech_for_audio(text: str) -> str:
+        """Strip markdown, stray formatting, and emoji symbols so TTS sounds human and clear."""
+        # Remove markdown bold/italic/code markers
+        cleaned = re.sub(r"[*_`~]+", "", text or "")
+        # Remove emoji & dingbat blocks that TTS engines sometimes read literally
+        cleaned = re.sub(
+            r"[\U0001F300-\U0001FAFF\u2600-\u27BF]+",
+            " ",
+            cleaned,
+        )
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        return cleaned[:600]
 
     @staticmethod
     def _prepare_speech_text(text: str, language: str, voice_id: str) -> str:
@@ -620,7 +684,7 @@ class GeminiService:
         bcp47: str = "",
         rate: float = 1.0,
     ) -> tuple[bytes, str, dict[str, str]]:
-        clean_text = text.strip()[:600]
+        clean_text = self._clean_speech_for_audio(text)
         if not clean_text:
             raise ValueError("Cannot synthesize empty text")
 
@@ -634,13 +698,12 @@ class GeminiService:
             partner=partner if partner_matches_lang else None,
         )
         resolved_accent = (accent or (partner["accent"] if partner_matches_lang else "") or lang_meta.get("region") or language).strip()
-        resolved_edge_voice = (
-            edge_voice
-            or (partner["edge_voice"] if partner_matches_lang else "")
-            or DEFAULT_EDGE_VOICE_BY_LANG.get(language)
-            or (partner["edge_voice"] if partner else "")
-            or "en-US-AvaNeural"
-        ).strip()
+        resolved_edge_voice = resolve_edge_voice(
+            language=language,
+            voice_name=voice_name,
+            partner=partner if partner_matches_lang else None,
+            explicit_edge_voice=edge_voice,
+        )
         preferred_engine = (
             (partner.get("tts_engine") if partner_matches_lang else "")
             or DEFAULT_TTS_ENGINE_BY_LANG.get(language, "gemini")

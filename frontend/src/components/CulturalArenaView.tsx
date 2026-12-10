@@ -18,6 +18,7 @@ import {
 import { api } from "../api";
 import type { AppMeta, ChatMessage, Partner, UserProfile } from "../types";
 import { Avatar } from "./Avatar";
+import { Studio3DIcon } from "./Studio3DIcon";
 
 interface Props {
   user: UserProfile;
@@ -278,14 +279,16 @@ export const CulturalArenaView: React.FC<Props> = ({ user, meta, onUserUpdate })
     <div className="space-y-4 pb-8">
       <div className="glass-panel rounded-3xl p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-              <Globe2 className="w-5 h-5 text-indigo-700 dark:text-indigo-300" />
-              Cultural Exchange Partners
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Practice directly with regional partners who speak with authentic local city accents.
-            </p>
+          <div className="flex items-center gap-3">
+            <Studio3DIcon name="globe" size={42} />
+            <div>
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+                Cultural Exchange Partners
+              </h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Practice directly with regional partners who speak with authentic local city accents.
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -405,7 +408,10 @@ export const CulturalArenaView: React.FC<Props> = ({ user, meta, onUserUpdate })
                   <Avatar
                     seed={p.avatar_seed}
                     alt={p.name}
-                    className="w-10 h-10 rounded-xl bg-white dark:bg-[#162030] border border-[#E5E0D5] dark:border-slate-700 text-sm shrink-0"
+                    gender={p.gender}
+                    country={p.country}
+                    language={p.language}
+                    className="w-11 h-11 rounded-xl bg-slate-900 border border-[#E5E0D5] dark:border-slate-700 text-sm shrink-0 shadow-sm"
                   />
                   <div>
                     <div className="text-xs font-bold flex items-center gap-1.5 text-zinc-900 dark:text-zinc-50">
@@ -443,7 +449,16 @@ export const CulturalArenaView: React.FC<Props> = ({ user, meta, onUserUpdate })
         {/* Active Local Accent Banner */}
         {partner && (
           <div className="rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
+            <div className="flex items-center gap-3">
+              <Avatar
+                seed={partner.avatar_seed}
+                alt={partner.name}
+                gender={partner.gender}
+                country={partner.country}
+                language={partner.language}
+                className="w-12 h-12 rounded-2xl border border-teal-500/35 shrink-0 shadow-md"
+              />
+              <div className="space-y-0.5">
               <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-50 flex flex-wrap items-center gap-2">
                 <span>
                   {partner.name} · {partner.city}
@@ -469,6 +484,7 @@ export const CulturalArenaView: React.FC<Props> = ({ user, meta, onUserUpdate })
                 )}
               </div>
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">{partner.vibe}</div>
+              </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {speakingTag && (

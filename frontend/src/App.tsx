@@ -36,7 +36,7 @@ import { LexiconDojoView } from "./components/LexiconDojoView";
 import { ProfileSettingsView } from "./components/ProfileSettingsView";
 
 type TabId = "home" | "coach" | "arena" | "lexicon" | "profile";
-type LexiconSubTab = "dictionary" | "dojo" | "snap";
+type LexiconSubTab = "dictionary" | "translator" | "dojo" | "snap";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -53,6 +53,7 @@ export function App() {
   const [banner, setBanner] = useState<{ kind: "success" | "info" | "warn"; text: string } | null>(null);
   const [tab, setTab] = useState<TabId>("home");
   const [lexiconSubTab, setLexiconSubTab] = useState<LexiconSubTab>("dictionary");
+  const [pendingQuizCode, setPendingQuizCode] = useState<string | null>(null);
   const [legalModal, setLegalModal] = useState<"privacy" | "terms" | null>(null);
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
 
@@ -93,12 +94,16 @@ export function App() {
     const params = new URLSearchParams(window.location.search);
     const reqTab = params.get("tab");
     const reqSub = params.get("sub");
-    if (reqTab === "deck") {
+    const reqQuiz = params.get("quiz");
+    if (reqQuiz && reqQuiz.trim()) {
+      setPendingQuizCode(reqQuiz.trim().toUpperCase());
+      setTab("home");
+    } else if (reqTab === "deck") {
       setTab("lexicon");
       setLexiconSubTab("dojo");
     } else if (reqTab && ["home", "coach", "arena", "lexicon", "profile"].includes(reqTab)) {
       setTab(reqTab as TabId);
-      if (reqTab === "lexicon" && reqSub && ["dictionary", "dojo", "snap"].includes(reqSub)) {
+      if (reqTab === "lexicon" && reqSub && ["dictionary", "translator", "dojo", "snap"].includes(reqSub)) {
         setLexiconSubTab(reqSub as LexiconSubTab);
       }
     }
@@ -154,9 +159,10 @@ export function App() {
         }
       } finally {
         setBooting(false);
-        if (upgradeStatus || sessionId) {
+        if (upgradeStatus || sessionId || reqQuiz) {
           params.delete("upgrade");
           params.delete("session_id");
+          params.delete("quiz");
           const nextSearch = params.toString();
           window.history.replaceState({}, "", `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`);
         }
@@ -212,6 +218,7 @@ export function App() {
           meta={meta}
           theme={theme}
           onToggleTheme={toggleTheme}
+          pendingQuizCode={pendingQuizCode}
           onAuthenticated={(u) => handleUserUpdate(u)}
           onOpenLegal={(kind) => setLegalModal(kind)}
         />
@@ -359,7 +366,18 @@ export function App() {
                 </div>
               )}
               {tab === "home" && (
-                <DashboardHub user={user} meta={meta} onUserUpdate={handleUserUpdate} onNavigate={setTab} />
+                <DashboardHub
+                  user={user}
+                  meta={meta}
+                  onUserUpdate={handleUserUpdate}
+                  onNavigate={setTab}
+                  onOpenLexicon={(sub) => {
+                    setLexiconSubTab(sub);
+                    setTab("lexicon");
+                  }}
+                  pendingQuizCode={pendingQuizCode}
+                  onClearPendingQuiz={() => setPendingQuizCode(null)}
+                />
               )}
               {tab === "coach" && <VoiceCoachView user={user} meta={meta} onUserUpdate={handleUserUpdate} />}
               {tab === "arena" && <CulturalArenaView user={user} meta={meta} onUserUpdate={handleUserUpdate} />}

@@ -19,10 +19,12 @@
 Break through textbook paralysis and start speaking from day one with **Native Cadence** — an all-in-one language and pronunciation studio covering 60+ world and heritage languages.
 
 **KEY FEATURES:**
-- **Live Voice & Pronunciation Coach:** Record yourself in real-world roleplay scenarios and receive an instant clarity score, gentle corrections, tap-to-reply hints, and natural voice playback.
-- **Cultural Exchange Partners:** Practice everyday chats with regional partners across cities worldwide, backed by a real-time Language Moderator that shares natural idioms and cultural tips.
+- **Live Voice & Pronunciation Coach:** Record yourself in real-world roleplay scenarios and receive an instant clarity score, gentle corrections, tap-to-reply hints, and crystal-clear gender-matched voice playback.
+- **Natural & Cultural Translator:** Translate everyday phrases across Casual, Polite, Street/Slang, and Business vibes with syllable-stress phonetics, cool native alternatives, and instant audio.
+- **Cultural Exchange Partners:** Practice everyday chats with regional partners across cities worldwide — featuring gender-aligned 3D studio portraits and an inline Language Moderator for natural idioms.
 - **Snap & Learn Camera Translation:** Snap photos of menus, signs, or notes to translate phrases and save them into flashcards in one tap.
-- **Smart Dictionary & SM-2 Flashcards:** Explore phonetics, register, and nuance across 5 editorial dictionary styles, then retain them with SM-2 spaced repetition.
+- **Smart Dictionary & Shuffled SM-2 Dojo:** Explore nuance across 5 editorial styles, then review with shuffled SM-2 spaced repetition, reverse card mode, auto-audio, and recall combos.
+- **Quiz Studio & Shareable Challenges:** Generate custom 5–12 question drills on any topic and share challenge links with friends.
 - **Offline Travel Phrasebooks & Daily Streaks:** Essential phrases cached offline so you are always prepared on the go.
 
 ## 3. Google Play Policy Declarations
@@ -67,7 +69,7 @@ keytool -genkeypair -v -keystore nativecadence-upload.jks -alias nativecadence -
 *(Keep `nativecadence-upload.jks` backed up safely outside git — it is gitignored.)*
 
 ### Step B — Sign Automatically in GitHub Actions (Recommended)
-Add these 4 **Repository Secrets** in GitHub (**Settings -> Secrets and variables -> Actions**):
+Add these 4 **Repository Secrets** in `https://github.com/mg747/native-cadence` (**Settings -> Secrets and variables -> Actions**):
 1. `ANDROID_KEYSTORE_BASE64` — Base64 output of `nativecadence-upload.jks` (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("nativecadence-upload.jks"))` in PowerShell or `base64 -w0` on macOS/Linux)
 2. `ANDROID_KEYSTORE_PASSWORD` — Keystore password
 3. `ANDROID_KEY_ALIAS` — `nativecadence`

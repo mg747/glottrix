@@ -1,5 +1,5 @@
 services:
-  glottrix:
+  native-cadence:
     build:
       context: .
       dockerfile: Dockerfile
@@ -10,8 +10,8 @@ services:
     environment:
       DB_PATH: /app/data/glottrix.db
     volumes:
-      - glottrix_data:/app/data
+      - native_cadence_data:/app/data
     restart: unless-stopped
 
 volumes:
-  glottrix_data:
+  native_cadence_data:

@@ -1,30 +1,33 @@
 import React, { useEffect, useState } from "react";
 import {
-  Search,
   Volume2,
   BookmarkPlus,
-  Layers,
-  Camera,
   RotateCw,
   Trash2,
   Sparkles,
   Check,
   ChevronLeft,
   ChevronRight,
+  Shuffle,
+  ArrowLeftRight,
+  Copy,
+  Languages,
 } from "lucide-react";
 import { api } from "../api";
-import type { AppMeta, DeckCard, DictionaryEntry, UserProfile, VisionScene } from "../types";
+import type { AppMeta, DeckCard, DictionaryEntry, TranslationResult, UserProfile, VisionScene } from "../types";
 import { buildVoicePresets, resolveSpeakTarget, useLanguageVoicePreset } from "../utils/voiceSelection";
+import { Avatar } from "./Avatar";
+import { Studio3DIcon } from "./Studio3DIcon";
 
 interface Props {
   user: UserProfile;
   meta: AppMeta;
   onUserUpdate: (u: UserProfile) => void;
-  initialSubTab?: "dictionary" | "dojo" | "snap";
+  initialSubTab?: "dictionary" | "translator" | "dojo" | "snap";
 }
 
 export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, initialSubTab }) => {
-  const [subTab, setSubTab] = useState<"dictionary" | "dojo" | "snap">(initialSubTab || "dictionary");
+  const [subTab, setSubTab] = useState<"dictionary" | "translator" | "dojo" | "snap">(initialSubTab || "dictionary");
   const [targetLang, setTargetLang] = useState(user.target_lang || "Spanish");
 
   useEffect(() => {
@@ -55,12 +58,25 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
   const [dictError, setDictError] = useState("");
   const [savedNotice, setSavedNotice] = useState("");
 
+  // Natural Translator State
+  const [trSourceLang, setTrSourceLang] = useState<string>("auto");
+  const [trTone, setTrTone] = useState<"natural" | "street" | "polite" | "professional">("natural");
+  const [trInput, setTrInput] = useState("");
+  const [trResult, setTrResult] = useState<TranslationResult | null>(null);
+  const [trLoading, setTrLoading] = useState(false);
+  const [trError, setTrError] = useState("");
+  const [trCopied, setTrCopied] = useState(false);
+
   // Flashcard Dojo State
   const [cards, setCards] = useState<DeckCard[]>([]);
   const [dueOnly, setDueOnly] = useState(false);
   const [deckLangFilter, setDeckLangFilter] = useState<string>("all");
   const [activeIdx, setActiveIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [isShuffled, setIsShuffled] = useState(false);
+  const [autoAudio, setAutoAudio] = useState(false);
+  const [reverseCard, setReverseCard] = useState(false);
+  const [combo, setCombo] = useState(0);
   const [dojoError, setDojoError] = useState("");
   const [savedWords, setSavedWords] = useState<Record<string, boolean>>({});
 
@@ -81,10 +97,43 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
     try {
       const res = await api.getDeck(onlyDue, langFilter === "all" ? undefined : langFilter);
       setCards(res.cards);
+      setIsShuffled(false);
       setActiveIdx((prev) => (preserveIdx && res.cards.length > 0 ? Math.min(prev, res.cards.length - 1) : 0));
       setFlipped(false);
     } catch (err) {
       setDojoError(err instanceof Error ? err.message : "Could not load flashcards");
+    }
+  };
+
+  const shuffleDeck = () => {
+    if (cards.length < 2) return;
+    const next = [...cards];
+    for (let i = next.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    if (next.every((c, idx) => c.id === cards[idx].id)) {
+      const first = next.shift();
+      if (first) next.push(first);
+    }
+    setCards(next);
+    setActiveIdx(0);
+    setFlipped(false);
+    setIsShuffled(true);
+    setSavedNotice(`Shuffled ${next.length} flashcards!`);
+    window.setTimeout(() => setSavedNotice(""), 2000);
+    if (autoAudio && next[0]) {
+      speakForLanguage(next[0].word, next[0].language);
+    }
+  };
+
+  const advanceCard = (delta: number) => {
+    if (cards.length === 0) return;
+    const nextIdx = (activeIdx + delta + cards.length) % cards.length;
+    setFlipped(false);
+    setActiveIdx(nextIdx);
+    if (autoAudio && cards[nextIdx]) {
+      speakForLanguage(cards[nextIdx].word, cards[nextIdx].language);
     }
   };
 
@@ -146,8 +195,43 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not save card to deck";
       if (subTab === "snap") setVisionError(msg);
+      else if (subTab === "translator") setTrError(msg);
       else if (subTab === "dojo") setDojoError(msg);
       else setDictError(msg);
+    }
+  };
+
+  const handleTranslate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trInput.trim()) return;
+    setTrError("");
+    setTrCopied(false);
+    setTrLoading(true);
+    try {
+      const res = await api.translatePhrase({
+        text: trInput.trim(),
+        source_lang: trSourceLang,
+        target_lang: targetLang,
+        tone: trTone,
+      });
+      setTrResult(res.translation);
+      onUserUpdate(res.user);
+    } catch (err) {
+      setTrError(err instanceof Error ? err.message : "Translation failed");
+    } finally {
+      setTrLoading(false);
+    }
+  };
+
+  const handleSwapTranslatorLangs = () => {
+    const resolvedSource = trSourceLang === "auto" ? trResult?.detected_source || user.native_lang : trSourceLang;
+    if (!resolvedSource || resolvedSource === targetLang) return;
+    const prevTarget = targetLang;
+    setTargetLang(resolvedSource);
+    setTrSourceLang(prevTarget);
+    if (trResult?.translated_text) {
+      setTrInput(trResult.translated_text);
+      setTrResult(null);
     }
   };
 
@@ -158,6 +242,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
       const res = await api.reviewCard(current.id, rating);
       onUserUpdate(res.user);
       setFlipped(false);
+      setCombo((c) => (rating === "good" || rating === "easy" ? c + 1 : rating === "again" ? 0 : c));
       const days = (res.schedule as { interval_days?: number }).interval_days;
       setSavedNotice(
         rating === "again"
@@ -192,47 +277,42 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
   return (
     <div className="space-y-5 pb-8">
       {/* Mode Switcher */}
-      <div className="glass-panel rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="glass-panel rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSubTab("dictionary")}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
-              subTab === "dictionary"
-                ? "bg-teal-700 text-white shadow-sm"
-                : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
-            }`}
-          >
-            <Search className="w-4 h-4" /> Smart Dictionary
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("dojo")}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
-              subTab === "dojo"
-                ? "bg-emerald-700 text-white shadow-sm"
-                : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
-            }`}
-          >
-            <Layers className="w-4 h-4" /> Flashcard Dojo ({user.stats.deck_due} due)
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("snap")}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
-              subTab === "snap"
-                ? "bg-indigo-700 text-white shadow-sm"
-                : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
-            }`}
-          >
-            <Camera className="w-4 h-4" /> Snap &amp; Learn
-          </button>
+          {(
+            [
+              { id: "dictionary", icon: "book", label: "Smart Dictionary", activeCls: "bg-teal-700 text-white shadow-sm" },
+              { id: "translator", icon: "translate", label: "Natural Translator", activeCls: "bg-sky-700 text-white shadow-sm" },
+              {
+                id: "dojo",
+                icon: "cards",
+                label: `Flashcard Dojo (${user.stats.deck_due} due)`,
+                activeCls: "bg-emerald-700 text-white shadow-sm",
+              },
+              { id: "snap", icon: "camera", label: "Snap & Learn", activeCls: "bg-indigo-700 text-white shadow-sm" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSubTab(item.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+                subTab === item.id
+                  ? item.activeCls
+                  : "bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
+              }`}
+            >
+              <Studio3DIcon name={item.icon} size={22} />
+              <span>{item.label}</span>
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={targetLang}
             onChange={(e) => setTargetLang(e.target.value)}
+            aria-label="Target language"
             className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-teal-800 dark:text-teal-300 font-medium focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           >
             {meta.language_names.map((l) => (
@@ -241,18 +321,31 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
               </option>
             ))}
           </select>
-          <select
-            value={voiceKey}
-            onChange={(e) => setVoiceKey(e.target.value)}
-            aria-label="Dictionary voice and dialect"
-            className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
-          >
-            {voicePresets.map((vp) => (
-              <option key={vp.key} value={vp.key}>
-                {vp.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <Avatar
+              seed={activeVoicePreset?.partner?.avatar_seed || activeVoicePreset?.voice || "Aoede"}
+              alt={activeVoicePreset?.label || targetLang}
+              gender={
+                activeVoicePreset?.partner?.gender ||
+                (activeVoicePreset?.voice === "male" ? "male" : "female")
+              }
+              country={activeVoicePreset?.partner?.country}
+              language={targetLang}
+              className="w-8 h-8 rounded-lg border border-teal-500/35 shrink-0"
+            />
+            <select
+              value={voiceKey}
+              onChange={(e) => setVoiceKey(e.target.value)}
+              aria-label="Dictionary voice and dialect"
+              className="rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
+            >
+              {voicePresets.map((vp) => (
+                <option key={vp.key} value={vp.key}>
+                  {vp.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
@@ -398,19 +491,255 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
         </div>
       )}
 
-      {/* TAB B: SM-2 FLASHCARD DOJO */}
+      {/* TAB B: NATURAL & COOL PHRASE TRANSLATOR */}
+      {subTab === "translator" && (
+        <div className="space-y-5">
+          <form onSubmit={handleTranslate} className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <Studio3DIcon name="translate" size={40} />
+              <div>
+                <h2 className="font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">
+                  Natural &amp; Cultural Translator
+                </h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Get relatable everyday speech, native slang alternatives, clear syllable stress, and live accent playback.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-12 gap-2.5 items-center">
+              <div className="sm:col-span-5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
+                  From
+                </label>
+                <select
+                  value={trSourceLang}
+                  onChange={(e) => setTrSourceLang(e.target.value)}
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
+                >
+                  <option value="auto">Auto-Detect Language</option>
+                  {meta.language_names.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2 flex justify-center sm:pt-5">
+                <button
+                  type="button"
+                  onClick={handleSwapTranslatorLangs}
+                  className="p-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 hover:border-teal-500 text-teal-700 dark:text-teal-300 transition"
+                  title="Swap languages"
+                  aria-label="Swap languages"
+                >
+                  <ArrowLeftRight className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="sm:col-span-5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
+                  Into
+                </label>
+                <select
+                  value={targetLang}
+                  onChange={(e) => setTargetLang(e.target.value)}
+                  className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-xs text-teal-800 dark:text-teal-300 font-semibold focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
+                >
+                  {meta.language_names.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mr-1">
+                Vibe:
+              </span>
+              {(
+                [
+                  { id: "natural", label: "Natural & Warm" },
+                  { id: "street", label: "Cool Street Slang" },
+                  { id: "polite", label: "Polite & Travel" },
+                  { id: "professional", label: "Work & Career" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTrTone(t.id)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition ${
+                    trTone === t.id
+                      ? "bg-sky-700 border-sky-700 text-white"
+                      : "bg-[#FAF8F4] dark:bg-[#101621] border-[#E5E0D5] dark:border-slate-700 text-zinc-700 dark:text-zinc-300 hover:border-sky-500"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              rows={3}
+              value={trInput}
+              onChange={(e) => setTrInput(e.target.value)}
+              placeholder={`Type anything to translate naturally into ${targetLang} (e.g. "Let's grab coffee and catch up!")`}
+              className="w-full rounded-2xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-4 py-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
+            />
+
+            <button type="submit" disabled={trLoading || !trInput.trim()} className="btn-primary px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+              <Languages className="w-4 h-4" />
+              {trLoading ? "Translating..." : `Translate Into ${targetLang} (+3 XP)`}
+            </button>
+          </form>
+
+          {trError && (
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
+              {trError}
+            </div>
+          )}
+
+          {trResult && (
+            <div className="glass-panel rounded-3xl p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-400/30 px-2.5 py-0.5 rounded-full">
+                    {trResult.detected_source} -&gt; {targetLang} ({trTone})
+                  </div>
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50">
+                    {trResult.translated_text}
+                  </div>
+                  <div className="text-sm font-mono text-teal-700 dark:text-teal-300">{trResult.phonetic}</div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => speakForLanguage(trResult.translated_text, targetLang)}
+                    className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-xs text-teal-800 dark:text-teal-200 font-semibold flex items-center gap-1.5 hover:bg-teal-50 dark:hover:bg-teal-500/15"
+                  >
+                    <Volume2 className="w-4 h-4" /> Speak Accent
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(trResult.translated_text).catch(() => {});
+                      setTrCopied(true);
+                      window.setTimeout(() => setTrCopied(false), 1800);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#101621] border border-stone-300 dark:border-slate-700 text-xs text-zinc-700 dark:text-zinc-200 font-semibold flex items-center gap-1.5 hover:border-teal-500"
+                  >
+                    {trCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                    {trCopied ? "Copied" : "Copy"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      saveWordToDeck({
+                        word: trResult.translated_text,
+                        language: targetLang,
+                        phonetic: trResult.phonetic,
+                        part_of_speech: "phrase",
+                        definition: trInput.trim(),
+                        examples: [`${trResult.cool_alternative || trResult.translated_text} — ${trResult.when_to_use}`],
+                      })
+                    }
+                    className="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5"
+                  >
+                    <BookmarkPlus className="w-4 h-4" /> Save Card
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 p-4 space-y-1.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    Cool Native Alternative
+                  </div>
+                  <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{trResult.cool_alternative}</div>
+                  {trResult.cool_alternative && (
+                    <button
+                      type="button"
+                      onClick={() => speakForLanguage(trResult.cool_alternative, targetLang)}
+                      className="text-xs text-teal-700 dark:text-teal-300 font-semibold inline-flex items-center gap-1 pt-1"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> Listen
+                    </button>
+                  )}
+                </div>
+                <div className="rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border border-[#E5E0D5] dark:border-slate-800 p-4 space-y-1.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    Literal &amp; Cultural Vibe
+                  </div>
+                  <div className="text-xs text-zinc-700 dark:text-zinc-300">
+                    <span className="font-semibold">Literal:</span> {trResult.literal_meaning}
+                  </div>
+                  <div className="text-xs text-zinc-600 dark:text-zinc-400">{trResult.when_to_use}</div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB C: SM-2 FLASHCARD DOJO */}
       {subTab === "dojo" && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-zinc-600 dark:text-zinc-400">
-              Showing <span className="text-zinc-900 dark:text-zinc-100 font-semibold">{cards.length}</span> flashcards
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+              <span>
+                Showing <span className="text-zinc-900 dark:text-zinc-100 font-semibold">{cards.length}</span> flashcards
+              </span>
               {cards.length > 0 && (
-                <span className="ml-2 font-mono font-semibold text-teal-700 dark:text-teal-300">
+                <span className="font-mono font-semibold text-teal-700 dark:text-teal-300">
                   • Card {activeIdx + 1} / {cards.length}
                 </span>
               )}
+              {isShuffled && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  Shuffled
+                </span>
+              )}
+              {combo >= 2 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/35 text-amber-700 dark:text-amber-300 font-semibold">
+                  {combo}x Recall Combo
+                </span>
+              )}
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={shuffleDeck}
+                disabled={cards.length < 2}
+                className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#101621] border border-teal-300 dark:border-teal-500/40 text-xs font-semibold text-teal-800 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-500/15 flex items-center gap-1.5 disabled:opacity-45"
+                title="Randomize flashcard study order"
+              >
+                <Shuffle className="w-3.5 h-3.5" /> Shuffle Deck
+              </button>
+              <button
+                type="button"
+                onClick={() => setReverseCard((r) => !r)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
+                  reverseCard
+                    ? "bg-indigo-50 dark:bg-indigo-500/15 border-indigo-400 text-indigo-800 dark:text-indigo-200"
+                    : "bg-[#FAF8F4] dark:bg-[#101621] border-stone-300 dark:border-slate-700 text-zinc-700 dark:text-zinc-300"
+                }`}
+              >
+                {reverseCard ? "Front: Meaning" : "Front: Target"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAutoAudio((a) => !a)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition ${
+                  autoAudio
+                    ? "bg-teal-50 dark:bg-teal-500/15 border-teal-400 text-teal-800 dark:text-teal-200"
+                    : "bg-[#FAF8F4] dark:bg-[#101621] border-stone-300 dark:border-slate-700 text-zinc-700 dark:text-zinc-300"
+                }`}
+              >
+                <Volume2 className="w-3.5 h-3.5" /> Auto-Audio
+              </button>
               <select
                 value={deckLangFilter}
                 onChange={(e) => setDeckLangFilter(e.target.value)}
@@ -488,11 +817,24 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                     </div>
 
                     <div className="text-center space-y-2 my-4">
-                      <div className="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-zinc-50">
-                        {currentCard.word}
-                      </div>
-                      {currentCard.phonetic && (
-                        <div className="text-sm font-mono text-teal-700 dark:text-teal-300">{currentCard.phonetic}</div>
+                      {!reverseCard ? (
+                        <>
+                          <div className="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-zinc-50">
+                            {currentCard.word}
+                          </div>
+                          {currentCard.phonetic && (
+                            <div className="text-sm font-mono text-teal-700 dark:text-teal-300">{currentCard.phonetic}</div>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                            Translate to {currentCard.language}
+                          </div>
+                          <div className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50">
+                            {currentCard.definition}
+                          </div>
+                        </>
                       )}
                     </div>
 
@@ -524,7 +866,16 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                     </div>
                     <div className="space-y-3 my-3">
                       <div className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-50">
-                        {currentCard.definition}
+                        {reverseCard ? (
+                          <div>
+                            <div>{currentCard.word}</div>
+                            {currentCard.phonetic && (
+                              <div className="text-sm font-mono text-teal-700 dark:text-teal-300 mt-1">{currentCard.phonetic}</div>
+                            )}
+                          </div>
+                        ) : (
+                          currentCard.definition
+                        )}
                       </div>
                       {currentCard.examples?.[0] && (
                         <div className="text-xs text-zinc-700 dark:text-zinc-200 bg-[#FAF8F4] dark:bg-[#101621] rounded-xl p-3 border border-[#E5E0D5] dark:border-slate-800">
@@ -543,10 +894,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                 <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
-                    onClick={() => {
-                      setFlipped(false);
-                      setActiveIdx((idx) => (idx - 1 + cards.length) % cards.length);
-                    }}
+                    onClick={() => advanceCard(-1)}
                     className="px-4 py-2 rounded-xl bg-white dark:bg-[#101621] border border-stone-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-400 text-xs font-medium text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5"
                   >
                     <ChevronLeft className="w-4 h-4" /> Prev Card
@@ -556,10 +904,7 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      setFlipped(false);
-                      setActiveIdx((idx) => (idx + 1) % cards.length);
-                    }}
+                    onClick={() => advanceCard(1)}
                     className="px-4 py-2 rounded-xl bg-white dark:bg-[#101621] border border-stone-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-400 text-xs font-medium text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5"
                   >
                     Next Card <ChevronRight className="w-4 h-4" />
@@ -663,8 +1008,8 @@ export const LexiconDojoView: React.FC<Props> = ({ user, meta, onUserUpdate, ini
       {subTab === "snap" && (
         <div className="space-y-5">
           <div className="glass-panel rounded-3xl p-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/35 flex items-center justify-center text-indigo-700 dark:text-indigo-300 mx-auto">
-              <Camera className="w-7 h-7" />
+            <div className="flex justify-center">
+              <Studio3DIcon name="camera" size={56} />
             </div>
             <div>
               <h2 className="font-display text-xl font-bold text-zinc-900 dark:text-zinc-50">

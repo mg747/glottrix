@@ -120,6 +120,18 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 PRIMARY KEY (language, native_lang)
             );
+
+            CREATE TABLE IF NOT EXISTS shared_quizzes (
+                share_code TEXT PRIMARY KEY,
+                creator_name TEXT NOT NULL,
+                target_lang TEXT NOT NULL,
+                cefr_level TEXT NOT NULL,
+                topic TEXT NOT NULL DEFAULT 'Daily Mix',
+                questions_json TEXT NOT NULL,
+                best_score INTEGER NOT NULL DEFAULT 0,
+                plays_count INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
             """
         )
 

@@ -211,7 +211,7 @@ DEFAULT_EDGE_VOICE_BY_LANG: dict[str, str] = {
     "Edo": "en-NG-AbeoNeural",
     "English": "en-GB-SoniaNeural",
     "Finnish": "fi-FI-NooraNeural",
-    "French": "fr-FR-DeniseNeural",
+    "French": "fr-FR-YvetteNeural",
     "Fulani": "en-NG-EzinneNeural",
     "German": "de-DE-ChristophNeural",
     "Greek": "el-GR-AthinaNeural",
@@ -256,6 +256,70 @@ DEFAULT_EDGE_VOICE_BY_LANG: dict[str, str] = {
     "Vietnamese": "vi-VN-HoaiMyNeural",
     "Yoruba": "en-NG-AbeoNeural",
     "Zulu": "zu-ZA-ThandoNeural",
+}
+
+DEFAULT_EDGE_VOICES_BY_LANG_GENDER: dict[str, dict[str, str]] = {
+    "Afrikaans": {"female": "af-ZA-AdriNeural", "male": "af-ZA-WillemNeural"},
+    "Amharic": {"female": "am-ET-MekdesNeural", "male": "am-ET-AmehaNeural"},
+    "Arabic": {"female": "ar-LB-LaylaNeural", "male": "ar-EG-ShakirNeural"},
+    "Bengali": {"female": "bn-BD-NabanitaNeural", "male": "bn-BD-PradeepNeural"},
+    "Bulgarian": {"female": "bg-BG-KalinaNeural", "male": "bg-BG-BorislavNeural"},
+    "Burmese": {"female": "my-MM-NilarNeural", "male": "my-MM-ThihaNeural"},
+    "Catalan": {"female": "ca-ES-JoanaNeural", "male": "ca-ES-EnricNeural"},
+    "Cebuano": {"female": "fil-PH-BlessicaNeural", "male": "fil-PH-AngeloNeural"},
+    "Chinese (Mandarin)": {"female": "zh-CN-XiaoxiaoNeural", "male": "zh-CN-YunjianNeural"},
+    "Croatian": {"female": "hr-HR-GabrijelaNeural", "male": "hr-HR-SreckoNeural"},
+    "Czech": {"female": "cs-CZ-VlastaNeural", "male": "cs-CZ-AntoninNeural"},
+    "Danish": {"female": "da-DK-ChristelNeural", "male": "da-DK-JeppeNeural"},
+    "Dutch": {"female": "nl-NL-FennaNeural", "male": "nl-NL-MaartenNeural"},
+    "Edo": {"female": "en-NG-EzinneNeural", "male": "en-NG-AbeoNeural"},
+    "English": {"female": "en-GB-SoniaNeural", "male": "en-US-AndrewNeural"},
+    "Finnish": {"female": "fi-FI-NooraNeural", "male": "fi-FI-HarriNeural"},
+    "French": {"female": "fr-FR-YvetteNeural", "male": "fr-FR-YvesNeural"},
+    "Fulani": {"female": "en-NG-EzinneNeural", "male": "en-NG-AbeoNeural"},
+    "German": {"female": "de-AT-IngridNeural", "male": "de-DE-ChristophNeural"},
+    "Greek": {"female": "el-GR-AthinaNeural", "male": "el-GR-NestorasNeural"},
+    "Gujarati": {"female": "gu-IN-DhwaniNeural", "male": "gu-IN-NiranjanNeural"},
+    "Hausa": {"female": "en-NG-EzinneNeural", "male": "en-NG-AbeoNeural"},
+    "Hebrew": {"female": "he-IL-HilaNeural", "male": "he-IL-AvriNeural"},
+    "Hindi": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
+    "Hungarian": {"female": "hu-HU-NoemiNeural", "male": "hu-HU-TamasNeural"},
+    "Igbo": {"female": "en-NG-EzinneNeural", "male": "en-NG-AbeoNeural"},
+    "Indonesian": {"female": "id-ID-GadisNeural", "male": "id-ID-ArdiNeural"},
+    "Irish (Gaeilge)": {"female": "ga-IE-OrlaNeural", "male": "ga-IE-ColmNeural"},
+    "Italian": {"female": "it-IT-ElsaNeural", "male": "it-IT-GiuseppeMultilingualNeural"},
+    "Japanese": {"female": "ja-JP-NanamiNeural", "male": "ja-JP-KeitaNeural"},
+    "Javanese": {"female": "jv-ID-SitiNeural", "male": "jv-ID-DimasNeural"},
+    "Khmer": {"female": "km-KH-SreymomNeural", "male": "km-KH-PisethNeural"},
+    "Korean": {"female": "ko-KR-SunHiNeural", "male": "ko-KR-InJoonNeural"},
+    "Lao": {"female": "lo-LA-KeomanyNeural", "male": "lo-LA-ChanthavongNeural"},
+    "Malay": {"female": "ms-MY-YasminNeural", "male": "ms-MY-OsmanNeural"},
+    "Malayalam": {"female": "ml-IN-SobhanaNeural", "male": "ml-IN-MidhunNeural"},
+    "Marathi": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
+    "Nigerian Pidgin": {"female": "en-NG-EzinneNeural", "male": "en-NG-AbeoNeural"},
+    "Norwegian": {"female": "nb-NO-PernilleNeural", "male": "nb-NO-FinnNeural"},
+    "Persian": {"female": "fa-IR-DilaraNeural", "male": "fa-IR-FaridNeural"},
+    "Polish": {"female": "pl-PL-ZofiaNeural", "male": "pl-PL-MarekNeural"},
+    "Portuguese": {"female": "pt-BR-FranciscaNeural", "male": "pt-PT-DuarteNeural"},
+    "Punjabi": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
+    "Romanian": {"female": "ro-RO-AlinaNeural", "male": "ro-RO-EmilNeural"},
+    "Russian": {"female": "ru-RU-SvetlanaNeural", "male": "ru-RU-DmitryNeural"},
+    "Serbian": {"female": "sr-RS-SophieNeural", "male": "sr-RS-NicholasNeural"},
+    "Slovak": {"female": "sk-SK-ViktoriaNeural", "male": "sk-SK-LukasNeural"},
+    "Spanish": {"female": "es-ES-ElviraNeural", "male": "es-CO-GonzaloNeural"},
+    "Sundanese": {"female": "su-ID-TutiNeural", "male": "su-ID-JajangNeural"},
+    "Swahili": {"female": "sw-KE-ZuriNeural", "male": "sw-TZ-DaudiNeural"},
+    "Swedish": {"female": "sv-SE-SofieNeural", "male": "sv-SE-MattiasNeural"},
+    "Tagalog": {"female": "fil-PH-BlessicaNeural", "male": "fil-PH-AngeloNeural"},
+    "Tamil": {"female": "ta-IN-PallaviNeural", "male": "ta-SG-AnbuNeural"},
+    "Telugu": {"female": "te-IN-ShrutiNeural", "male": "te-IN-MohanNeural"},
+    "Thai": {"female": "th-TH-PremwadeeNeural", "male": "th-TH-NiwatNeural"},
+    "Turkish": {"female": "tr-TR-EmelNeural", "male": "tr-TR-AhmetNeural"},
+    "Ukrainian": {"female": "uk-UA-PolinaNeural", "male": "uk-UA-OstapNeural"},
+    "Urdu": {"female": "ur-PK-UzmaNeural", "male": "ur-PK-AsadNeural"},
+    "Vietnamese": {"female": "vi-VN-HoaiMyNeural", "male": "vi-VN-NamMinhNeural"},
+    "Yoruba": {"female": "en-NG-EzinneNeural", "male": "en-NG-AbeoNeural"},
+    "Zulu": {"female": "zu-ZA-ThandoNeural", "male": "zu-ZA-ThembaNeural"},
 }
 
 DEFAULT_TLD_BY_LANG: dict[str, str] = {
@@ -399,6 +463,32 @@ def resolve_gemini_voice(
     return "Aoede" if clean_hint.endswith("Neural") or not clean_hint else clean_hint
 
 
+def resolve_edge_voice(
+    language: str,
+    voice_name: str = "",
+    partner: dict[str, str] | None = None,
+    explicit_edge_voice: str = "",
+) -> str:
+    """Resolve an active, gender-matched Edge-TTS neural voice ID."""
+    clean_explicit = (explicit_edge_voice or "").strip()
+    if clean_explicit:
+        return clean_explicit
+    if partner and partner.get("language", "").lower() == (language or "").strip().lower():
+        pv = (partner.get("edge_voice") or "").strip()
+        if pv:
+            return pv
+    clean_hint = (voice_name or "").strip().lower()
+    gender = (
+        partner.get("gender", "")
+        if partner and partner.get("language", "").lower() == (language or "").strip().lower()
+        else ("male" if clean_hint in _MALE_VOICE_HINTS else "female")
+    )
+    pair = DEFAULT_EDGE_VOICES_BY_LANG_GENDER.get(language)
+    if pair:
+        return pair.get(gender) or pair["female"]
+    return DEFAULT_EDGE_VOICE_BY_LANG.get(language) or (partner["edge_voice"] if partner else "") or "en-US-AvaNeural"
+
+
 def _p(
     pid: str,
     name: str,
@@ -482,7 +572,7 @@ ARENA_PARTNERS: list[dict[str, str]] = [
     ),
     _p(
         "camille", "Camille", "French", "Lyon", "France",
-        "Metropolitan French", "fr-FR", "fr-FR-DeniseNeural",
+        "Metropolitan French", "fr-FR", "fr-FR-YvetteNeural",
         "Pastry chef & architecture lover", "fr-fr-advisor-10",
         "Salut ! Je suis Camille à Lyon. On discute en français aujourd'hui ?",
         "Hi! I'm Camille in Lyon. Shall we chat in French today?",
@@ -782,7 +872,7 @@ ARENA_PARTNERS: list[dict[str, str]] = [
         tld="it", avatar_seed="ElsaRome", gender="female",
     ),
     _p(
-        "diego-milan", "Marco", "Italian", "Milan", "Italy",
+        "marco-milan", "Marco", "Italian", "Milan", "Italy",
         "Northern Milanese Italian", "it-IT", "it-IT-DiegoNeural",
         "Industrial designer & espresso enthusiast", "it-it-advisor-2",
         "Ciao! Mi chiamo Marco e ti scrivo da Milano. Pronti per fare due chiacchiere?",
@@ -895,7 +985,11 @@ ARENA_PARTNERS: list[dict[str, str]] = [
     _p("themba-durban", "Themba", "Zulu", "Durban", "South Africa", "Coastal KwaZulu-Natal isiZulu (Male)", "zu-ZA", "zu-ZA-ThembaNeural", "Drakensberg trail guide & jazz saxophonist", "en-za-advisor-2", "Sawubona mngani! NginguThemba waseThekwini. Masikhulume isiZulu namhlanje!", "Hello friend! I am Themba from Durban. Let's speak isiZulu today!", "Sawubona Themba! Kunjani lapho eThekwini?", gender="male", tts_engine="edge"),
 ]
 
+PARTNER_ALIASES: dict[str, str] = {"diego-milan": "marco-milan"}
 PARTNER_BY_ID: dict[str, dict[str, str]] = {p["id"]: p for p in ARENA_PARTNERS}
+for _old_id, _new_id in PARTNER_ALIASES.items():
+    if _new_id in PARTNER_BY_ID:
+        PARTNER_BY_ID[_old_id] = PARTNER_BY_ID[_new_id]
 
 
 def get_partners_for_language(language: str) -> list[dict[str, str]]:
@@ -904,8 +998,9 @@ def get_partners_for_language(language: str) -> list[dict[str, str]]:
 
 
 def resolve_partner(partner_id: str | None, target_lang: str) -> dict[str, str]:
-    if partner_id and partner_id in PARTNER_BY_ID:
-        cand = PARTNER_BY_ID[partner_id]
+    resolved_id = PARTNER_ALIASES.get(partner_id or "", partner_id)
+    if resolved_id and resolved_id in PARTNER_BY_ID:
+        cand = PARTNER_BY_ID[resolved_id]
         if cand["language"].lower() == target_lang.strip().lower() or not target_lang:
             return cand
     return get_partners_for_language(target_lang)[0]

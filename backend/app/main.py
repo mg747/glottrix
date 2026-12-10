@@ -146,6 +146,13 @@ class DictionaryRequest(BaseModel):
     style: str = "Oxford Concise"
 
 
+class TranslateRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    source_lang: str = "auto"
+    target_lang: str
+    tone: str = "natural"
+
+
 class DeckCreateRequest(BaseModel):
     word: str = Field(min_length=1, max_length=200)
     language: str
@@ -162,12 +169,31 @@ class DeckReviewRequest(BaseModel):
 class QuizGenerateRequest(BaseModel):
     target_lang: str
     cefr_level: str = "A2"
+    topic: str = Field(default="Daily Mix & Idioms", max_length=80)
+    count: int = Field(default=5, ge=3, le=10)
+
+
+class SharedQuizQuestion(BaseModel):
+    prompt: str
+    options: list[str]
+    correct_index: int = Field(ge=0, le=3)
+    explanation: str = ""
+    target_word: str = ""
+
+
+class QuizShareRequest(BaseModel):
+    target_lang: str
+    cefr_level: str = "A2"
+    topic: str = Field(default="Daily Mix & Idioms", max_length=80)
+    questions: list[SharedQuizQuestion] = Field(min_length=1, max_length=10)
+    score: int = Field(default=0, ge=0, le=10)
 
 
 class QuizCompleteRequest(BaseModel):
     target_lang: str
-    score: int = Field(ge=0, le=10)
-    total: int = Field(ge=1, le=10)
+    score: int = Field(ge=0, le=20)
+    total: int = Field(ge=1, le=20)
+    share_code: str = Field(default="", max_length=24)
 
 
 class TtsRequest(BaseModel):
@@ -866,6 +892,25 @@ def dictionary_lookup(req: DictionaryRequest, user: dict[str, Any] = Depends(rat
     return {"entry": entry, "user": _serialize_user(_get_user_row(user["id"]))}
 
 
+@app.post("/api/translate")
+def translate_phrase_route(req: TranslateRequest, user: dict[str, Any] = Depends(rate_limit_ai)) -> dict[str, Any]:
+    try:
+        translation = gemini_service.translate_phrase(
+            text=req.text.strip(),
+            source_lang=req.source_lang.strip() or "auto",
+            target_lang=req.target_lang,
+            native_lang=user["native_lang"],
+            tone=req.tone,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Translator unavailable: {exc}") from exc
+
+    with get_conn() as conn:
+        award_xp(conn, user["id"], 3, "translator", f"Translated phrase into {req.target_lang}", req.target_lang)
+
+    return {"translation": translation, "user": _serialize_user(_get_user_row(user["id"]))}
+
+
 @app.post("/api/vision/translate")
 async def vision_translate(
     image: UploadFile = File(...),
@@ -1022,17 +1067,85 @@ def generate_quiz(req: QuizGenerateRequest, user: dict[str, Any] = Depends(rate_
             native_lang=user["native_lang"],
             cefr_level=req.cefr_level,
             focus_words=focus_words,
+            topic=req.topic,
+            count=req.count,
         )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Quiz generator unavailable: {exc}") from exc
-    return {"quiz": quiz}
+    return {"quiz": quiz, "topic": req.topic}
+
+
+@app.post("/api/quiz/share")
+def share_quiz(req: QuizShareRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    share_code = f"NCQ-{secrets.token_hex(3).upper()}"
+    questions_payload = [q.model_dump() for q in req.questions]
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO shared_quizzes
+            (share_code, creator_name, target_lang, cefr_level, topic, questions_json, best_score, plays_count, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                share_code,
+                user["username"],
+                req.target_lang,
+                req.cefr_level,
+                req.topic.strip() or "Daily Mix",
+                json.dumps(questions_payload),
+                min(req.score, len(questions_payload)),
+                1 if req.score > 0 else 0,
+                now_iso,
+            ),
+        )
+    base_url = settings.APP_URL.rstrip("/")
+    return {
+        "share_code": share_code,
+        "share_url": f"{base_url}/?quiz={share_code}",
+        "creator_name": user["username"],
+        "target_lang": req.target_lang,
+        "cefr_level": req.cefr_level,
+        "topic": req.topic.strip() or "Daily Mix",
+    }
+
+
+@app.get("/api/quiz/shared/{share_code}")
+def get_shared_quiz(share_code: str) -> dict[str, Any]:
+    code = share_code.strip().upper()
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM shared_quizzes WHERE share_code = ?", (code,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Shared quiz challenge not found")
+    return {
+        "share_code": row["share_code"],
+        "creator_name": row["creator_name"],
+        "target_lang": row["target_lang"],
+        "cefr_level": row["cefr_level"],
+        "topic": row["topic"],
+        "questions": json.loads(row["questions_json"]),
+        "best_score": row["best_score"],
+        "plays_count": row["plays_count"],
+        "created_at": row["created_at"],
+    }
 
 
 @app.post("/api/quiz/complete")
 def complete_quiz(req: QuizCompleteRequest, user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     safe_score = min(req.score, req.total)
     earned = safe_score * 10 + 15
+    clean_code = (req.share_code or "").strip().upper()
     with get_conn() as conn:
+        if clean_code:
+            conn.execute(
+                """
+                UPDATE shared_quizzes
+                SET plays_count = plays_count + 1,
+                    best_score = CASE WHEN ? > best_score THEN ? ELSE best_score END
+                WHERE share_code = ?
+                """,
+                (safe_score, safe_score, clean_code),
+            )
         award_xp(
             conn,
             user["id"],

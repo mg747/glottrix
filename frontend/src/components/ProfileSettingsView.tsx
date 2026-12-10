@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
 import {
-  Crown,
   Flame,
   Zap,
   CheckCircle2,
   Mail,
   Trash2,
   LogOut,
-  Shield,
   UserPlus,
   History,
   Sun,
@@ -17,7 +15,8 @@ import { Capacitor } from "@capacitor/core";
 import { api, setStoredToken } from "../api";
 import type { AppMeta, UserProfile } from "../types";
 import type { ThemeMode } from "../theme";
-import { Avatar } from "./Avatar";
+import { AVATAR_PRESETS, Avatar } from "./Avatar";
+import { Studio3DIcon } from "./Studio3DIcon";
 
 interface Props {
   user: UserProfile;
@@ -43,6 +42,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
   const [targetLang, setTargetLang] = useState(user.target_lang);
   const [cefrLevel, setCefrLevel] = useState(user.cefr_level);
   const [dailyGoal, setDailyGoal] = useState(user.daily_goal_xp);
+  const [avatarSeed, setAvatarSeed] = useState(user.avatar_seed);
   const [saving, setSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState("");
 
@@ -69,6 +69,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
     setTargetLang(user.target_lang);
     setCefrLevel(user.cefr_level);
     setDailyGoal(user.daily_goal_xp);
+    setAvatarSeed(user.avatar_seed);
     setUpName(user.username);
     setCName(user.username);
     if (!user.is_guest) setCEmail(user.email);
@@ -85,6 +86,7 @@ export const ProfileSettingsView: React.FC<Props> = ({
         target_lang: targetLang,
         cefr_level: cefrLevel,
         daily_goal_xp: dailyGoal,
+        avatar_seed: avatarSeed,
         onboarding_completed: 1,
       });
       onUserUpdate(res.user);
@@ -156,8 +158,9 @@ export const ProfileSettingsView: React.FC<Props> = ({
       <div className="glass-panel rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <Avatar
-            seed={user.avatar_seed}
+            seed={avatarSeed || user.avatar_seed}
             alt={user.username}
+            language={user.target_lang}
             className="w-16 h-16 rounded-2xl bg-[#FAF8F4] dark:bg-[#101621] border-2 border-teal-600/35 dark:border-teal-400/40 shadow-sm text-xl"
           />
           <div>
@@ -354,6 +357,33 @@ export const ProfileSettingsView: React.FC<Props> = ({
                 />
               </div>
             </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                3D Studio Portrait Avatar
+              </label>
+              <div className="grid grid-cols-6 gap-2">
+                {AVATAR_PRESETS.map((preset) => {
+                  const selected = avatarSeed === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setAvatarSeed(preset.id)}
+                      title={preset.label}
+                      aria-label={preset.label}
+                      className={`relative rounded-xl overflow-hidden border-2 transition ${
+                        selected
+                          ? "border-teal-500 ring-2 ring-teal-500/35 scale-[1.04]"
+                          : "border-[#E5E0D5] dark:border-slate-700 opacity-85 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={preset.src} alt={preset.label} className="w-full aspect-square object-cover" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {profileMsg && <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{profileMsg}</div>}
@@ -366,8 +396,8 @@ export const ProfileSettingsView: React.FC<Props> = ({
         <div className="space-y-6">
           <div className="glass-panel rounded-3xl p-6 space-y-4 border-amber-200 dark:border-amber-400/25">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
-                <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <div className="flex items-center gap-2.5 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
+                <Studio3DIcon name="crown" size={34} />
                 {Capacitor.isNativePlatform() ? "Native Cadence Access" : "Native Cadence Pro"}
               </div>
               {(user.tier === "pro" || Capacitor.isNativePlatform()) && (
@@ -471,8 +501,8 @@ export const ProfileSettingsView: React.FC<Props> = ({
 
         <div className="glass-panel rounded-3xl p-6 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
-              <Shield className="w-4 h-4 text-indigo-700 dark:text-indigo-300" /> Privacy, Legal &amp; Data Control
+            <div className="flex items-center gap-2.5 font-display font-bold text-lg text-zinc-900 dark:text-zinc-50">
+              <Studio3DIcon name="shield" size={32} /> Privacy, Legal &amp; Data Control
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Native Cadence v{meta.version} • Direct Support: {meta.support_email || "support@nativecadence.com"}

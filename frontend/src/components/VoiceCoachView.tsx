@@ -15,6 +15,8 @@ import {
 import { api } from "../api";
 import type { AppMeta, ChatMessage, UserProfile } from "../types";
 import { resolveSpeakTarget, useLanguageVoicePreset } from "../utils/voiceSelection";
+import { Avatar } from "./Avatar";
+import { Studio3DIcon } from "./Studio3DIcon";
 
 interface Props {
   user: UserProfile;
@@ -261,12 +263,14 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
       {/* Control Header */}
       <div className="glass-panel rounded-3xl p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-              1-on-1 Voice &amp; Roleplay Coach
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{activeScenario?.setting}</p>
+          <div className="flex items-center gap-3">
+            <Studio3DIcon name="mic" size={42} />
+            <div>
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+                1-on-1 Voice &amp; Roleplay Coach
+              </h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{activeScenario?.setting}</p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -348,17 +352,30 @@ export const VoiceCoachView: React.FC<Props> = ({ user, meta, onUserUpdate }) =>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
               Voice &amp; Regional Dialect
             </label>
-            <select
-              value={voiceKey}
-              onChange={(e) => setVoiceKey(e.target.value)}
-              className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-800 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
-            >
-              {voicePresets.map((vp) => (
-                <option key={vp.key} value={vp.key}>
-                  {vp.label}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <Avatar
+                seed={activeVoicePreset?.partner?.avatar_seed || activeVoicePreset?.voice || "Aoede"}
+                alt={activeVoicePreset?.label || targetLang}
+                gender={
+                  activeVoicePreset?.partner?.gender ||
+                  (activeVoicePreset?.voice === "male" ? "male" : "female")
+                }
+                country={activeVoicePreset?.partner?.country}
+                language={targetLang}
+                className="w-9 h-9 rounded-xl border border-teal-500/35 shrink-0 shadow-sm"
+              />
+              <select
+                value={voiceKey}
+                onChange={(e) => setVoiceKey(e.target.value)}
+                className="w-full rounded-xl bg-white dark:bg-[#0D131D] border border-stone-300 dark:border-slate-700 px-3 py-2 text-sm text-zinc-800 dark:text-zinc-100 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
+              >
+                {voicePresets.map((vp) => (
+                  <option key={vp.key} value={vp.key}>
+                    {vp.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       </div>

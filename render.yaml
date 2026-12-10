@@ -1,11 +1,11 @@
 services:
   - type: web
-    name: glottrix
+    name: native-cadence
     runtime: docker
     plan: starter
     healthCheckPath: /api/health
     disk:
-      name: glottrix-sqlite
+      name: native-cadence-sqlite
       mountPath: /app/data
       sizeGB: 1
     envVars:

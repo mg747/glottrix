@@ -1,14 +1,16 @@
 import React, { useState } from "react";
-import { Sparkles, ArrowRight, Globe2, Mic, ShieldCheck, BookOpen, Sun, Moon } from "lucide-react";
+import { Sparkles, ArrowRight, Sun, Moon } from "lucide-react";
 import { api, setStoredToken } from "../api";
 import type { AppMeta, UserProfile } from "../types";
 import type { ThemeMode } from "../theme";
 import { BrandLogo } from "./BrandLogo";
+import { Studio3DIcon, type StudioIconName } from "./Studio3DIcon";
 
 interface Props {
   meta: AppMeta;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  pendingQuizCode?: string | null;
   onAuthenticated: (user: UserProfile) => void;
   onOpenLegal: (kind: "privacy" | "terms") => void;
 }
@@ -17,6 +19,7 @@ export const AuthOnboarding: React.FC<Props> = ({
   meta,
   theme,
   onToggleTheme,
+  pendingQuizCode,
   onAuthenticated,
   onOpenLegal,
 }) => {
@@ -106,9 +109,16 @@ export const AuthOnboarding: React.FC<Props> = ({
       <div className="max-w-6xl w-full mx-auto grid lg:grid-cols-12 gap-8 items-center my-8">
         {/* Left Value Proposition */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/30 text-amber-800 dark:text-amber-200 text-xs font-semibold tracking-wide">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />
-            SPOKEN FLUENCY &amp; CULTURAL IMMERSION
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/30 text-amber-800 dark:text-amber-200 text-xs font-semibold tracking-wide">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />
+              SPOKEN FLUENCY &amp; CULTURAL IMMERSION
+            </div>
+            {pendingQuizCode && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-500/20 border border-teal-300 dark:border-teal-400/40 text-teal-800 dark:text-teal-200 text-xs font-semibold">
+                Quiz Challenge {pendingQuizCode} Ready — Sign In or Try Guest to Play!
+              </div>
+            )}
           </div>
 
           <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.08]">
@@ -122,16 +132,32 @@ export const AuthOnboarding: React.FC<Props> = ({
           </p>
 
           <div className="grid sm:grid-cols-2 gap-3 pt-2">
-            {[
-              { icon: Mic, title: "Live Voice & Accent Coach", desc: "Real-time clarity scoring and practical spoken tips" },
-              { icon: Globe2, title: "Cultural Exchange Arena", desc: "Natural chats with city-based regional partners" },
-              { icon: BookOpen, title: "Smart Lexicon & SM-2 Deck", desc: "60+ languages, audio playback & spaced repetition" },
-              { icon: ShieldCheck, title: "Offline Travel Phrasebooks", desc: "Works on web, iOS, and Android wherever you travel" },
-            ].map((item) => (
-              <div key={item.title} className="glass-panel rounded-2xl p-4 flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 text-teal-700 dark:text-teal-300 shrink-0">
-                  <item.icon className="w-4 h-4" />
-                </div>
+            {(
+              [
+                {
+                  icon: "mic",
+                  title: "Live Voice & Accent Coach",
+                  desc: "Real-time clarity scoring and practical spoken tips",
+                },
+                {
+                  icon: "globe",
+                  title: "Cultural Exchange Arena",
+                  desc: "103 regional partners with gender-matched 3D voices",
+                },
+                {
+                  icon: "cards",
+                  title: "Translator & Shuffled Dojo",
+                  desc: "Natural translator, 60+ languages & SM-2 flashcards",
+                },
+                {
+                  icon: "trophy",
+                  title: "Quiz Studio & Phrasebooks",
+                  desc: "Generate & share custom challenges + offline travel audio",
+                },
+              ] as { icon: StudioIconName; title: string; desc: string }[]
+            ).map((item) => (
+              <div key={item.title} className="glass-panel glass-panel-hover rounded-2xl p-4 flex items-center gap-3.5">
+                <Studio3DIcon name={item.icon} size={44} />
                 <div>
                   <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">{item.title}</div>
                   <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{item.desc}</div>

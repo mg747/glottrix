@@ -159,3 +159,24 @@ export interface PhraseItem {
   phonetic: string;
   meaning: string;
 }
+
+export interface TranslationResult {
+  detected_source: string;
+  translated_text: string;
+  phonetic: string;
+  literal_meaning: string;
+  cool_alternative: string;
+  when_to_use: string;
+}
+
+export interface SharedQuizData {
+  share_code: string;
+  creator_name: string;
+  target_lang: string;
+  cefr_level: string;
+  topic: string;
+  questions: QuizQuestion[];
+  best_score: number;
+  plays_count: number;
+  created_at: string;
+}

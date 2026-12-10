@@ -5,6 +5,8 @@ import type {
   DictionaryEntry,
   PhraseItem,
   QuizQuestion,
+  SharedQuizData,
+  TranslationResult,
   UserProfile,
   VisionScene,
 } from "./types";
@@ -276,6 +278,12 @@ export const api = {
   lookupWord: (payload: { word: string; target_lang: string; style: string }) =>
     request<{ entry: DictionaryEntry; user: UserProfile }>("/api/dictionary/lookup", { method: "POST", body: JSON.stringify(payload) }),
 
+  translatePhrase: (payload: { text: string; source_lang: string; target_lang: string; tone: string }) =>
+    request<{ translation: TranslationResult; user: UserProfile }>("/api/translate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   translateScene: (imageFile: File, targetLang: string) => {
     const fd = new FormData();
     fd.append("image", imageFile);
@@ -308,10 +316,32 @@ export const api = {
   deleteCard: (cardId: number) =>
     request<{ status: string; user?: UserProfile }>(`/api/deck/${cardId}`, { method: "DELETE" }),
 
-  generateQuiz: (payload: { target_lang: string; cefr_level: string }) =>
-    request<{ quiz: { questions: QuizQuestion[] } }>("/api/quiz/generate", { method: "POST", body: JSON.stringify(payload) }),
+  generateQuiz: (payload: { target_lang: string; cefr_level: string; topic?: string; count?: number }) =>
+    request<{ quiz: { questions: QuizQuestion[] }; topic?: string }>("/api/quiz/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
-  completeQuiz: (payload: { target_lang: string; score: number; total: number }) =>
+  shareQuiz: (payload: {
+    target_lang: string;
+    cefr_level: string;
+    topic: string;
+    questions: QuizQuestion[];
+    score: number;
+  }) =>
+    request<{
+      share_code: string;
+      share_url: string;
+      creator_name: string;
+      target_lang: string;
+      cefr_level: string;
+      topic: string;
+    }>("/api/quiz/share", { method: "POST", body: JSON.stringify(payload) }),
+
+  getSharedQuiz: (shareCode: string) =>
+    request<SharedQuizData>(`/api/quiz/shared/${encodeURIComponent(shareCode)}`),
+
+  completeQuiz: (payload: { target_lang: string; score: number; total: number; share_code?: string }) =>
     request<{ xp_earned: number; user: UserProfile }>("/api/quiz/complete", { method: "POST", body: JSON.stringify(payload) }),
 
   getPhrasebook: (language: string, refresh = false) =>
