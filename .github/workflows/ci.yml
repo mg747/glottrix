@@ -75,7 +75,29 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+            python3 -c 'import textwrap; exec(textwrap.dedent("""
+            import base64, os, re, sys
+            out_path = sys.argv[1]
+            raw = os.environ["KEYSTORE_B64"]
+            cleaned = re.sub(r"-----(?:BEGIN|END)[^-]+-----", "", raw)
+            cleaned = "".join(cleaned.split())
+            cleaned += "=" * (-len(cleaned) % 4)
+            try:
+                data = base64.b64decode(cleaned, validate=True)
+            except Exception:
+                print(f"::error::ANDROID_KEYSTORE_BASE64 is not valid Base64 (raw length: {len(raw)} chars). Re-encode nativecadence-upload.jks and update the GitHub Secret.")
+                sys.exit(1)
+            if len(data) < 256:
+                print(f"::error::Decoded keystore is unexpectedly small ({len(data)} bytes). Make sure nativecadence-upload.jks itself was Base64-encoded.")
+                sys.exit(1)
+            with open(out_path, "wb") as f:
+                f.write(data)
+            print(f"Decoded Android upload keystore ({len(data)} bytes).")
+            """))' "$RUNNER_TEMP/upload-keystore.jks"
+            if ! KEYTOOL_OUT=$("$JAVA_HOME/bin/keytool" -list -keystore "$RUNNER_TEMP/upload-keystore.jks" -storepass "$KEYSTORE_PASS" -alias "$KEY_ALIAS" 2>&1); then
+              echo "::error::Keystore check failed: $(echo "$KEYTOOL_OUT" | head -n 2)"
+              exit 1
+            fi
             echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
